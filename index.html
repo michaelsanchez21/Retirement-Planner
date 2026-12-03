@@ -3,509 +3,669 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Term Premium Monitor: duration, the 10-year term premium and the dollar</title>
-<meta name="description" content="A 10-year Treasury’s duration and the Kim-Wright term premium over history, and what the April 2025 term-premium jump did to the U.S. dollar.">
+<title>Financial Freedom Planner: how much to invest, priced off today's markets</title>
+<meta name="description" content="A retirement planner whose return assumptions update every weekday from Treasury yields, TIPS, inflation expectations and stock valuations, with a Monte Carlo engine and a Navy career-path comparison.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#F2F4F1; --ink:#17231E; --muted:#56675F; --rule:#CBD4CE; --field:#FFFFFF;
-  --tp:#2C4F86; --dur:#9A5B23; --usd:#2E6B4F; --band:rgba(205,160,40,.24); --band-edge:#B8891C;
-  --up:#8A2E1E; --down:#2E6B4F;
-  color-scheme: light;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
+  --paper:#F2F4F1; --ink:#17231E; --muted:#56675F; --rule:#CBD4CE; --field:#FFFFFF; --accent:#2C4F86; --focus:#B8891C;
+  /* chart series: validated categorical slots 1-3 (blue, orange, aqua) */
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --fan:rgba(37,125,224,.16); --target:#17231E;
+  --good:#2E6B4F; --warn:#8A2E1E;
+  color-scheme: light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --paper:#14201B; --ink:#E3EAE5; --muted:#9AAAA2; --rule:#2E3D36; --field:#1B2923;
-    --tp:#93B3EA; --dur:#E3A86E; --usd:#7DC9A2; --band:rgba(230,190,80,.20); --band-edge:#E0BC5A;
-    --up:#F0927E; --down:#7DC9A2;
-    color-scheme: dark;
+  :root:where(:not([data-theme="light"])){
+    --paper:#14201B; --ink:#E3EAE5; --muted:#9AAAA2; --rule:#2E3D36; --field:#1B2923; --accent:#93B3EA; --focus:#E0BC5A;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --fan:rgba(51,140,237,.22); --target:#E3EAE5;
+    --good:#7DC9A2; --warn:#F0927E; color-scheme: dark;
   }
 }
 :root[data-theme="dark"]{
-  --paper:#14201B; --ink:#E3EAE5; --muted:#9AAAA2; --rule:#2E3D36; --field:#1B2923;
-  --tp:#93B3EA; --dur:#E3A86E; --usd:#7DC9A2; --band:rgba(230,190,80,.20); --band-edge:#E0BC5A;
-  --up:#F0927E; --down:#7DC9A2;
-  color-scheme: dark;
+  --paper:#14201B; --ink:#E3EAE5; --muted:#9AAAA2; --rule:#2E3D36; --field:#1B2923; --accent:#93B3EA; --focus:#E0BC5A;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --fan:rgba(51,140,237,.22); --target:#E3EAE5;
+  --good:#7DC9A2; --warn:#F0927E; color-scheme: dark;
 }
 *,*::before,*::after{box-sizing:inherit}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{
-  margin:0; background:var(--paper); color:var(--ink);
-  font-family:"Public Sans", "Helvetica Neue", Arial, sans-serif;
-  font-size:1.0625rem; line-height:1.55; font-variant-numeric:tabular-nums;
-  -webkit-font-smoothing:antialiased;
-}
-.wrap{max-width:1080px; margin:0 auto; padding:0 1.25rem}
-a{color:var(--tp); text-underline-offset:2px}
-a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--band-edge); outline-offset:2px}
+[hidden]{display:none!important}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:"Public Sans","Helvetica Neue",Arial,sans-serif;
+  font-size:1.0625rem; line-height:1.55; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px; margin:0 auto; padding:0 1.25rem}
+a{color:var(--accent); text-underline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--focus); outline-offset:2px}
 
-/* masthead */
-.mast{display:flex; justify-content:space-between; align-items:baseline; gap:1rem; padding:1.25rem 0 .9rem; border-bottom:1px solid var(--rule)}
+.mast{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.6rem 1rem; padding:1.25rem 0 .9rem; border-bottom:1px solid var(--rule)}
 .mast .name{font-weight:700; letter-spacing:-.01em}
-.mast nav{display:flex; gap:1.1rem; font-size:.92rem}
+.mast nav{display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; font-size:.92rem}
 .mast nav a{color:var(--muted); text-decoration:none}
 .mast nav a:hover{color:var(--ink)}
 
-/* hero: the finding is the headline */
-.hero{padding:3.5rem 0 2.5rem}
-.hero h1{font-size:clamp(2rem,4.6vw,3.4rem); line-height:1.06; letter-spacing:-.025em; font-weight:700; margin:0 0 1.4rem; max-width:20ch}
-.claim{font-size:clamp(1.15rem,2.1vw,1.42rem); line-height:1.45; font-weight:300; max-width:44ch; margin:0}
+.hero{padding:3.2rem 0 2.2rem}
+.hero h1{font-size:clamp(2rem,4.4vw,3.3rem); line-height:1.07; letter-spacing:-.025em; font-weight:700; margin:0 0 1.3rem; max-width:22ch}
+.claim{font-size:clamp(1.1rem,2vw,1.38rem); line-height:1.45; font-weight:300; max-width:50ch; margin:0}
 .claim b{font-weight:600}
-.claim .tp{color:var(--tp)} .claim .usd{color:var(--usd)} .claim .dur{color:var(--dur)}
-.status{color:var(--muted); font-size:.95rem; margin-top:1.2rem}
+.status{color:var(--muted); font-size:.92rem; margin-top:1.1rem}
 
 section{padding:2.6rem 0; border-top:1px solid var(--rule)}
 h2{font-size:1.5rem; letter-spacing:-.015em; margin:0 0 .4rem; font-weight:700}
-.lede{color:var(--muted); max-width:68ch; margin:0 0 1.2rem}
+h3{font-size:1.08rem; margin:1.6rem 0 .5rem}
+.lede{color:var(--muted); max-width:70ch; margin:0 0 1.3rem}
 
-/* chart blocks */
-.chart-head{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:.8rem; margin-bottom:.6rem}
-.key{display:flex; flex-wrap:wrap; gap:1.2rem; font-size:.92rem}
-.key span{display:inline-flex; align-items:center; gap:.45rem}
-.key i{display:inline-block; width:22px; height:3px; border-radius:2px}
-.seg{display:inline-flex; border:1px solid var(--rule); border-radius:6px; overflow:hidden}
-.seg button{font:inherit; font-size:.88rem; background:transparent; color:var(--muted); border:0; padding:.38rem .75rem; cursor:pointer}
+/* inputs */
+.controls{display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:.9rem 1.2rem; margin:0 0 1.4rem}
+.controls label, .field{display:flex; flex-direction:column; font-size:.85rem; color:var(--muted); gap:.3rem}
+.controls input[type=number], .controls select{font:inherit; font-size:1rem; color:var(--ink); background:var(--field); border:1px solid var(--rule); border-radius:6px; padding:.42rem .55rem; width:100%}
+.controls input[type=range]{width:100%; accent-color:var(--s1)}
+.controls .val{color:var(--ink); font-weight:600}
+.span2{grid-column:span 2}
+@media (max-width:520px){.span2{grid-column:span 1}}
+.seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--rule); border-radius:6px; overflow:hidden; width:max-content; max-width:100%}
+.seg button{white-space:nowrap; font:inherit; font-size:.88rem; background:transparent; color:var(--muted); border:0; padding:.4rem .75rem; cursor:pointer}
 .seg button+button{border-left:1px solid var(--rule)}
 .seg button[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
-.canvas-box{position:relative; height:clamp(260px,42vw,420px)}
-.src{font-size:.85rem; color:var(--muted); margin:.6rem 0 0}
+.alloc-bar{display:flex; height:10px; border-radius:5px; overflow:hidden; gap:2px; margin-top:.35rem}
+.alloc-bar i{display:block; height:100%}
 
-/* evidence table */
-.grid2{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:2.4rem; align-items:start}
-@media (max-width:820px){.grid2{grid-template-columns:1fr}}
-.finding p{max-width:62ch; margin:0 0 1rem}
+/* stat tiles */
+.tiles{display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:0; background:var(--field); border:1px solid var(--rule); border-radius:8px; overflow:hidden; margin:0 0 1.6rem}
+.tile{background:var(--field); padding:.9rem 1rem; box-shadow:0 0 0 .5px var(--rule)}
+.tile .k{font-size:.82rem; color:var(--muted)}
+.tile .v{font-size:1.65rem; font-weight:700; letter-spacing:-.02em; line-height:1.2; margin-top:.15rem}
+.tile .s{font-size:.82rem; color:var(--muted); margin-top:.2rem}
+.tile.lead .v{color:var(--accent)}
+
+.chart-head{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:.8rem; margin-bottom:.6rem}
+.key{display:flex; flex-wrap:wrap; gap:.4rem 1.2rem; font-size:.9rem}
+.key span{display:inline-flex; align-items:center; gap:.45rem}
+.key i{display:inline-block; width:22px; height:3px; border-radius:2px}
+.key i.area{height:10px; border-radius:3px}
+.key i.dash{background:repeating-linear-gradient(90deg,var(--target) 0 6px,transparent 6px 10px)!important}
+.canvas-box{position:relative; height:clamp(280px,40vw,420px)}
+.src{font-size:.84rem; color:var(--muted); margin:.6rem 0 0}
+
+.grid2{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:2.2rem; align-items:start}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.prose p{max-width:64ch; margin:0 0 1rem}
 .table-scroll{overflow-x:auto}
-table{border-collapse:collapse; width:100%; font-size:.95rem}
-th,td{padding:.5rem .4rem; border-bottom:1px solid var(--rule); text-align:right; vertical-align:baseline}
+table{border-collapse:collapse; width:100%; font-size:.94rem}
+th,td{padding:.48rem .45rem; border-bottom:1px solid var(--rule); text-align:right; vertical-align:baseline}
 th:first-child,td:first-child{text-align:left; padding-left:0}
-thead th{font-weight:600; color:var(--muted); font-size:.85rem}
+thead th{font-weight:600; color:var(--muted); font-size:.84rem}
 tr.key-row td{font-weight:700}
-td.note{font-size:.82rem; color:var(--muted); text-align:left}
-.pos{color:var(--up)} .neg{color:var(--down)}
-
-/* explorer */
-.explore{display:flex; flex-wrap:wrap; gap:.8rem 1.2rem; align-items:flex-end; margin:0 0 1.2rem}
-.explore label{display:flex; flex-direction:column; font-size:.85rem; color:var(--muted); gap:.25rem}
-.explore input{font:inherit; color:var(--ink); background:var(--field); border:1px solid var(--rule); border-radius:6px; padding:.4rem .55rem}
-.btn{font:inherit; font-weight:600; background:var(--ink); color:var(--paper); border:0; border-radius:6px; padding:.5rem 1rem; cursor:pointer}
-.btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--rule); font-weight:400}
-
-/* method */
-.method{columns:2 320px; column-gap:2.4rem}
+td .note, .note{font-size:.8rem; color:var(--muted); font-weight:400}
+td.hi{font-weight:700; color:var(--accent)}
+details.tableview{margin-top:.8rem}
+details.tableview summary{cursor:pointer; color:var(--muted); font-size:.9rem}
+.callout{border-left:4px solid var(--accent); background:var(--field); padding:.9rem 1.1rem; margin:1.2rem 0; max-width:78ch}
+.callout p{margin:0 0 .6rem} .callout p:last-child{margin:0}
+.method{columns:2 340px; column-gap:2.4rem}
 .method p{margin:0 0 1rem; break-inside:avoid}
 .formula{font-style:italic}
-.error{border-left:4px solid var(--up); padding:.8rem 1rem; background:var(--field); max-width:68ch}
-.error code{font-size:.9em}
+.pos{color:var(--good)} .neg{color:var(--warn)}
 footer{padding:2rem 0 3rem; color:var(--muted); font-size:.88rem; border-top:1px solid var(--rule)}
+.error{border-left:4px solid var(--warn); padding:.8rem 1rem; background:var(--field); max-width:70ch}
 @media (prefers-reduced-motion: reduce){*{transition:none!important; animation:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="mast">
-    <span class="name">Term Premium Monitor</span>
+    <span class="name">M.A. Sanchez · Financial Freedom Planner</span>
     <nav aria-label="Sections">
-      <a href="#history">History</a><a href="#dollar">The dollar</a><a href="#evidence">Evidence</a><a href="#method">Method</a>
+      <a href="#plan">Plan</a><a href="#market">Markets today</a><a href="#career">Career paths</a><a href="#method">Method</a><a href="term-premium.html">Term Premium Monitor</a>
     </nav>
   </header>
 
   <div class="hero">
-    <h1>When Treasuries got riskier in April 2025, the dollar fell instead of rising.</h1>
-    <p class="claim" id="heroClaim">Loading the latest Federal Reserve data…</p>
+    <h1 id="heroH1">How much do you need to invest to be financially free?</h1>
+    <p class="claim" id="heroClaim">Loading today’s market data…</p>
     <p class="status" id="status"></p>
   </div>
 
   <div id="errorBox" hidden></div>
 
-  <section id="history" aria-labelledby="h-history">
-    <h2 id="h-history">Duration and the 10-year term premium since 1990</h2>
-    <p class="lede">Modified duration says how much a 10-year Treasury’s price moves for a one-point change in its yield. The term premium is the part of that yield that pays investors for locking money up for ten years rather than rolling short bills. Duration is computed on this page from the daily 10-year yield.</p>
+  <!-- ===================== PLANNER ===================== -->
+  <section id="plan" aria-labelledby="h-plan">
+    <h2 id="h-plan">Your plan</h2>
+    <p class="lede">Set a goal and a mix of stocks, bonds and cash. The expected returns are not fixed guesses: they are rebuilt every weekday from Treasury yields, inflation expectations and stock valuations (see <a href="#market">Markets today</a>). The page then runs 2,000 simulated market paths to show the range of outcomes, not just the average.</p>
+
+    <div class="controls" id="planControls">
+      <label>Current age<input type="number" id="age" min="16" max="70" step="1" value="28"></label>
+      <label>Retirement age<input type="number" id="retAge" min="30" max="80" step="1" value="65"></label>
+      <label>Goal ($)<input type="number" id="target" min="10000" step="50000" value="2000000"></label>
+      <div class="field">Goal is in
+        <div class="seg" role="group" aria-label="Goal measured in" id="targetMode">
+          <button data-v="future" aria-pressed="true">Future $</button><button data-v="today" aria-pressed="false">Today’s $</button>
+        </div>
+      </div>
+      <label>Invested today ($)<input type="number" id="savings" min="0" step="1000" value="25000"></label>
+      <label>Investing per month ($)<input type="number" id="monthly" min="0" step="50" value="1000"></label>
+      <label>Raise that amount each year by (%)<input type="number" id="contribGrowth" min="0" max="15" step="0.5" value="3"></label>
+      <label>Fund fees (% per year)<input type="number" id="fee" min="0" max="2" step="0.05" value="0.10"></label>
+
+      <label class="span2">Stocks (S&amp;P 500 index fund): <span class="val" id="wStockOut">80%</span>
+        <input type="range" id="wStock" min="0" max="100" step="5" value="80"></label>
+      <label class="span2">Bonds (intermediate Treasuries), share of the rest: <span class="val" id="wBondOut">15%</span>
+        <input type="range" id="wBondShare" min="0" max="100" step="5" value="75">
+        <span class="alloc-bar" aria-hidden="true"><i id="barS" style="background:var(--s1)"></i><i id="barB" style="background:var(--s2)"></i><i id="barC" style="background:var(--s3)"></i></span>
+        <span class="note" id="allocText"></span></label>
+
+      <div class="field span2">Stock-return assumption <span class="note" id="scenNote"></span>
+        <div class="seg" role="group" aria-label="Stock return assumption" id="scenario">
+          <button data-v="conservative" aria-pressed="true">Conservative</button><button data-v="building_block" aria-pressed="false">Base</button><button data-v="historical" aria-pressed="false">Historical</button><button data-v="custom" aria-pressed="false">Custom</button>
+        </div>
+      </div>
+      <label id="customWrap" hidden>Custom stock return (% per year)<input type="number" id="customStock" min="-5" max="20" step="0.25" value="7"></label>
+      <label>Confidence you want
+        <select id="conf"><option value="0.5">50% (coin flip)</option><option value="0.8" selected>80%</option><option value="0.9">90%</option></select></label>
+    </div>
+
+    <div class="tiles" id="planTiles"></div>
+
     <div class="chart-head">
       <div class="key">
-        <span><i style="background:var(--dur)"></i>Modified duration, 10-yr par Treasury (years, right)</span>
-        <span><i style="background:var(--tp)"></i>10-yr term premium (%, left)</span>
+        <span><i style="background:var(--s1)"></i>Middle outcome (median)</span>
+        <span><i class="area" style="background:var(--fan)"></i>10th to 90th percentile of 2,000 paths</span>
+        <span><i class="dash"></i>Your goal</span>
       </div>
-      <div class="seg" role="group" aria-label="Time range for history chart" data-chart="hist">
-        <button data-range="5" aria-pressed="false">5 yrs</button>
-        <button data-range="10" aria-pressed="false">10 yrs</button>
-        <button data-range="20" aria-pressed="false">20 yrs</button>
-        <button data-range="all" aria-pressed="true">Since 1990</button>
+      <div class="seg" role="group" aria-label="Show values in" id="fanUnits">
+        <button data-v="future" aria-pressed="true">Future $</button><button data-v="today" aria-pressed="false">Today’s $</button>
       </div>
     </div>
-    <div class="canvas-box"><canvas id="histChart" role="img" aria-label="Line chart of modified duration and the 10-year term premium, weekly, since 1990"></canvas></div>
-    <p class="src">Weekly (Friday) values. Term premium: Kim and Wright model, Federal Reserve Board (FRED THREEFYTP10). Duration: computed from the 10-year constant-maturity yield (FRED DGS10).</p>
+    <div class="canvas-box"><canvas id="fanChart" role="img" aria-label="Projected portfolio value by age, median and 10th to 90th percentile range, with the goal shown as a dashed line"></canvas></div>
+    <p class="src" id="fanNote"></p>
+    <details class="tableview"><summary>Show the projection as a table</summary><div class="table-scroll"><table id="fanTable"></table></div></details>
+
+    <h3>What it takes, by retirement age and return assumption</h3>
+    <p class="lede" style="margin-bottom:.6rem">Monthly amount to invest starting now (rising each year by your raise rate) to reach the goal if returns come in exactly at each assumption. Uses your current savings and mix.</p>
+    <div class="table-scroll"><table id="sensTable"></table></div>
   </section>
 
-  <section id="dollar" aria-labelledby="h-dollar">
-    <h2 id="h-dollar">The term premium against the dollar</h2>
-    <p class="lede">The broad dollar index measures the dollar against the currencies of 26 trading partners, weighted by trade. The shaded band is the window measured below.</p>
-    <div class="chart-head">
-      <div class="key">
-        <span><i style="background:var(--tp)"></i>10-yr term premium (%, left)</span>
-        <span><i style="background:var(--usd)"></i>Broad dollar index (Jan 2006 = 100, right)</span>
-      </div>
-      <div class="seg" role="group" aria-label="Time range for dollar chart" data-chart="usd">
-        <button data-range="1" aria-pressed="false">1 yr</button>
-        <button data-range="3" aria-pressed="true">3 yrs</button>
-        <button data-range="all" aria-pressed="false">Since 2006</button>
-      </div>
-    </div>
-    <div class="canvas-box"><canvas id="usdChart" role="img" aria-label="Line chart of the 10-year term premium and the broad dollar index, daily, with the measured window shaded"></canvas></div>
-    <p class="src">Daily values. Dollar: Nominal Broad U.S. Dollar Index, goods and services, Federal Reserve H.10 (FRED DTWEXBGS).</p>
-  </section>
-
-  <section id="evidence" aria-labelledby="h-evidence">
-    <h2 id="h-evidence">The evidence</h2>
+  <!-- ===================== MARKET ===================== -->
+  <section id="market" aria-labelledby="h-market">
+    <h2 id="h-market">Markets today, and what they imply for the next year and the next forty</h2>
+    <p class="lede">Every number in this section is downloaded from the Federal Reserve Bank of St. Louis (FRED) after each weekday’s close and turned into the return assumptions the planner uses.</p>
+    <div class="tiles" id="mktTiles"></div>
     <div class="grid2">
-      <div class="finding" id="finding"><p>Waiting for data.</p></div>
-      <div class="table-scroll"><table id="defaultTable" aria-describedby="h-evidence"></table></div>
+      <div class="prose" id="mktStory"><p>Waiting for data.</p></div>
+      <div class="table-scroll"><table id="cmaTable"></table></div>
     </div>
+
+    <h3>Rates and inflation expectations, last three years</h3>
+    <div class="chart-head"><div class="key">
+      <span><i style="background:var(--s1)"></i>10-yr Treasury yield</span>
+      <span><i style="background:var(--s2)"></i>10-yr TIPS real yield</span>
+      <span><i style="background:var(--s3)"></i>10-yr breakeven inflation</span>
+    </div></div>
+    <div class="canvas-box"><canvas id="rateChart" role="img" aria-label="Weekly 10-year nominal yield, real yield and breakeven inflation over the last three years"></canvas></div>
+    <p class="src" id="rateNote">Weekly values. FRED series DGS10, DFII10, T10YIE.</p>
+
+    <h3>12-month recession probability from the yield curve</h3>
+    <div class="canvas-box" style="height:clamp(220px,30vw,320px)"><canvas id="recChart" role="img" aria-label="Monthly probability of a U.S. recession within 12 months implied by the 10-year minus 3-month Treasury spread, last ten years"></canvas></div>
+    <p class="src">Probability = Φ(−0.5333 − 0.6330 × spread), the probit model the New York Fed publishes, with the spread as the month’s average 10-year minus 3-month Treasury yield (FRED T10Y3M).</p>
   </section>
 
-  <section id="explore" aria-labelledby="h-explore">
-    <h2 id="h-explore">Measure any other window</h2>
-    <p class="lede">Pick two dates and the page recomputes every number in the table, including the baseline from the three years before your start date. The shaded band on the dollar chart moves with it.</p>
-    <div class="explore">
-      <label>Start<input type="date" id="exStart"></label>
-      <label>End<input type="date" id="exEnd"></label>
-      <button class="btn" id="exGo">Measure this window</button>
-      <button class="btn ghost" id="exReset">Back to April 2025</button>
+  <!-- ===================== CAREER ===================== -->
+  <section id="career" aria-labelledby="h-career">
+    <h2 id="h-career">Career paths: a Navy 20-year retirement vs. leaving for finance or a federal job</h2>
+    <p class="lede">A worked case for a submarine officer (O-3, 1120 designator) at about 5½ years of service, stationed in Washington, DC. Pay comes from the 2026 DoD, OPM and BLS tables; everything is in today’s dollars and grows at the planner’s real return. Change any assumption.</p>
+
+    <div class="controls" id="careerControls">
+      <label>Years of service today<input type="number" id="yos0" min="0" max="19" step="0.5" value="5.5"></label>
+      <label>Save this share of gross pay (%)<input type="number" id="sr" min="0" max="60" step="1" value="15"></label>
+      <label>Housing allowance rate
+        <select id="deps"><option value="with" selected>With dependents</option><option value="without">Without dependents</option></select></label>
+      <label>Promoted to O-4 at year<input type="number" id="pO4" min="6" max="14" step="1" value="10"></label>
+      <label>Promoted to O-5 at year<input type="number" id="pO5" min="12" max="20" step="1" value="16"></label>
+      <label>Nuclear bonus ($ per year)<input type="number" id="nukeBonus" min="0" max="75000" step="5000" value="50000"></label>
+      <label>Bonus paid through year of service<input type="number" id="nukeThru" min="0" max="26" step="1" value="12"></label>
+      <label>Leave the Navy at year (paths B, C)<input type="number" id="sepYOS" min="5" max="19" step="0.5" value="8"></label>
+      <label>Second-career salary after 20 yrs ($)<input type="number" id="civ2" min="0" step="5000" value="150000"></label>
+      <label>Private finance starting pay ($)<input type="number" id="finStart" min="0" step="5000" value="175000"></label>
+      <label>Private pay growth above inflation, first 10 yrs (%)<input type="number" id="finGrowth" min="0" max="15" step="0.5" value="5"></label>
+      <label>Employer 401(k) match (%)<input type="number" id="match" min="0" max="10" step="0.5" value="4"></label>
+      <label>MBA on the GI Bill before finance
+        <select id="mba"><option value="yes" selected>Yes, 2 years</option><option value="no">No, go straight in</option></select></label>
+      <label>GI Bill housing stipend ($/month)<input type="number" id="mha" min="0" step="50" value="3132"></label>
+      <label>Plan to age (for pension value)<input type="number" id="planTo" min="70" max="105" step="1" value="90"></label>
     </div>
-    <div class="table-scroll"><table id="exploreTable"></table></div>
+
+    <div class="tiles" id="careerTiles"></div>
+    <div class="chart-head"><div class="key" id="careerKey">
+      <span><i style="background:var(--s1)"></i>A. Navy to 20, then second career</span>
+      <span><i style="background:var(--s2)"></i>B. Leave, MBA, private finance</span>
+      <span><i style="background:var(--s3)"></i>C. Leave, federal civilian (GS)</span>
+    </div></div>
+    <div class="canvas-box"><canvas id="careerChart" role="img" aria-label="Retirement wealth by age for three career paths, counting invested savings plus the present value of any pension"></canvas></div>
+    <p class="src">Lines show invested savings plus the value today of any pension already earned, priced at the current 10-year TIPS real yield. All in today’s dollars.</p>
+    <div class="table-scroll" style="margin-top:1rem"><table id="careerTable"></table></div>
+
+    <div class="grid2" style="margin-top:1.6rem">
+      <div class="prose" id="careerStory"></div>
+      <div>
+        <h3 style="margin-top:0">The Navy pension is a bond, and its price moves with real yields</h3>
+        <div class="table-scroll"><table id="pensionTable"></table></div>
+        <p class="src" id="pensionNote"></p>
+      </div>
+    </div>
+
+    <div class="callout" id="giBox"></div>
   </section>
 
+  <!-- ===================== METHOD ===================== -->
   <section id="method" aria-labelledby="h-method">
     <h2 id="h-method">Method and sources</h2>
     <div class="method">
-      <p><b>Duration.</b> The 10-year yield is treated as the yield on a 10-year Treasury trading at par with semiannual coupons. Its modified duration is <span class="formula">D = [1 − (1 + y/2)<sup>−20</sup>] / y</span>, with <i>y</i> the yield as a decimal. At a 4% yield that gives about 8.2 years. A 10-year zero-coupon bond, the instrument the term premium is defined on, would have a longer duration of 10 / (1 + y/2).</p>
-      <p><b>Term premium.</b> The Kim and Wright (2005) three-factor arbitrage-free model, published daily by the Federal Reserve Board. It is a model estimate, not a traded price. The New York Fed’s ACM model gives a different level but similar moves in this episode.</p>
-      <p><b>Price effect of a term-premium change.</b> First-order approximation: ΔP/P ≈ −D × Δ(term premium). It isolates the part of the price change caused by the term premium, holding expected short rates fixed.</p>
-      <p><b>Window changes.</b> Each end of a window uses the last available observation on or before that date, so weekends and holidays are handled the same way for every series. Dollar changes are log changes in percent.</p>
-      <p><b>Baseline.</b> Using Friday-to-Friday changes over the three years before the window starts, the page estimates the usual link between the dollar and the term premium: their correlation and the slope from regressing the weekly dollar change on the weekly term-premium change. The slope times the window’s term-premium change is the dollar move the baseline would have predicted. The surprise is the actual move minus that prediction, divided by the baseline’s residual standard deviation scaled to the window’s length.</p>
-      <p><b>Limits.</b> Two series moving together over one week does not establish cause. The tariff announcements moved growth expectations, Fed expectations and risk appetite at the same time, and the dollar responds to all of them.</p>
-      <p><b>Data.</b> <a href="https://fred.stlouisfed.org/series/THREEFYTP10">THREEFYTP10</a>, <a href="https://fred.stlouisfed.org/series/DGS10">DGS10</a> and <a href="https://fred.stlouisfed.org/series/DTWEXBGS">DTWEXBGS</a> from FRED, Federal Reserve Bank of St. Louis. The model paper: <a href="https://www.federalreserve.gov/pubs/feds/2005/200533/200533abs.html">Kim and Wright (2005)</a>. Data downloaded from FRED on November 10, 2026.</p>
+      <p><b>Expected returns (capital-market assumptions).</b> Stocks: two estimates averaged into the conservative case. The <i>building-block</i> estimate is the 10-year TIPS real yield plus an equity risk premium plus 10-year breakeven inflation; the conservative case uses a 3-point premium, the base case 4 points. The <i>valuation</i> estimate is the cyclically adjusted earnings yield (1 ÷ Shiller CAPE) plus breakeven inflation. Bonds: the 10-year Treasury yield, because a bond fund’s starting yield is the best single predictor of its return over roughly its duration. Cash: breakeven inflation plus a 0.5-point real return.</p>
+      <p><b>Risk.</b> Stock volatility is half today’s VIX and half the long-run 16%. Bond volatility is a 6-year duration times the past year’s annualized volatility of the 10-year yield. Stocks and bonds are treated as uncorrelated. The portfolio is rebalanced to its mix.</p>
+      <p><b>Simulation.</b> 2,000 paths of monthly log-normal portfolio returns with the portfolio’s expected geometric return and volatility, net of fees, with a fixed random seed so results don’t jump between clicks. Because the final balance on each path is linear in the monthly contribution, the amount needed for a given confidence level is solved exactly: it is the matching percentile of the per-path required contribution.</p>
+      <p><b>Navy pay.</b> 2026 DFAS officer basic pay table; 2026 BAH for the Washington, DC area; officer BAS of $328.48 a month. Blended Retirement System: pension of 2% × years × average of the highest 36 months of basic pay at 20 years; 1% automatic plus up to 4% matching TSP contributions on basic pay. The nuclear officer continuation bonus annual rate for submarine officers is $50,000 (NAVADMIN 087/25); set the bonus and its end year to your own contract.</p>
+      <p><b>Civilian pay.</b> Private finance: $175,000 is a typical median base salary for 2026 top-program MBA graduates going into finance; the BLS median for financial and investment analysts was $102,740 in May 2025. Federal: 2026 GS table for the Washington-Baltimore locality (GS-13 step 1 $121,785, GS-14 $143,913, GS-15 $169,279; pay then rises about 3% a year through the steps to the grade’s step 10), FERS annuity of 1% of the high-3 per year of service, 1.1% at 62 or older with 20 years, with active-duty years bought back at 3% of basic pay. FERS employees hired after 2013 pay 4.4% of pay toward the annuity.</p>
+      <p><b>Pension value.</b> An inflation-adjusted pension is close to a ladder of TIPS, so it is valued with the 10-year TIPS real yield as a flat discount rate. Its modified duration is computed the same way as for a bond. The value changes every day with real yields.</p>
+      <p><b>Simplifications.</b> Taxes are not modeled; the savings rate is applied to gross pay (BAH and BAS are tax-free, which favors the Navy path slightly more than shown). Social Security, VA disability, the BRS lump-sum option, continuation pay and spousal income are left out. Pay tables are assumed to keep pace with inflation. This is an educational model, not financial advice.</p>
+      <p><b>Data.</b> FRED: <a href="https://fred.stlouisfed.org/series/DGS10">DGS10</a>, <a href="https://fred.stlouisfed.org/series/DFII10">DFII10</a>, <a href="https://fred.stlouisfed.org/series/T10YIE">T10YIE</a>, <a href="https://fred.stlouisfed.org/series/T10Y3M">T10Y3M</a>, <a href="https://fred.stlouisfed.org/series/DTB3">DTB3</a>, <a href="https://fred.stlouisfed.org/series/VIXCLS">VIXCLS</a>, <a href="https://fred.stlouisfed.org/series/SP500">SP500</a>, <a href="https://fred.stlouisfed.org/series/CPIAUCSL">CPIAUCSL</a>. CAPE: <a href="https://www.multpl.com/shiller-pe">multpl.com</a>. Pay: <a href="https://www.dfas.mil/MilitaryMembers/payentitlements/Pay-Tables/Basic-Pay/CO">DFAS</a>, <a href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/">DTMO BAH</a>, <a href="https://militarypay.defense.gov/Pay/Retirement/">BRS</a>, <a href="https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/26Tables/html/DCB.aspx">OPM GS</a>, <a href="https://www.opm.gov/retirement-center/fers-information/computation/">FERS</a>, <a href="https://www.bls.gov/ooh/business-and-financial/financial-analysts.htm">BLS</a>, <a href="https://www.va.gov/education/benefit-rates/post-9-11-gi-bill-rates/">VA GI Bill rates</a>. Code: <a href="https://github.com/michaelsanchez21/Treasury-Bond-Monitor-and-Premium">GitHub</a>.</p>
     </div>
   </section>
 
-  <footer id="footer">Term Premium Monitor. Built with public Federal Reserve data. Not investment advice.</footer>
+  <footer id="footer">Financial Freedom Planner, by M.A. Sanchez. Built with public Federal Reserve, DoD, OPM, BLS and VA data. Educational only, not investment advice. Views are the author’s own and not those of the Department of the Navy or the Department of Defense.</footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script>
 "use strict";
-/* ===== settings ===== */
-const CFG = {
-  windowStart: "2025-04-04",   // close of the last day before the reversal
-  windowEnd:   "2025-04-11",   // close of the week the yield spike peaked
-  baselineYears: 3,
-  author: "M.A. Sanchez"                   // e.g. "L. T. Sanchez" — shown in the footer if filled in
+//@@ENGINE_START
+/* ===================== 2026 pay data ===================== */
+const PAY = {
+  // DFAS monthly basic pay, effective Jan 1 2026: [years-of-service threshold, rate]; "over N" applies when YOS > N
+  basic: {
+    "O-3":[[0,5534.10],[2,6273.90],[3,6770.40],[4,7382.70],[6,7737.00],[8,8125.50],[10,8375.70],[12,8788.20],[14,9004.20]],
+    "O-4":[[0,6294.60],[2,7286.40],[3,7773.60],[4,7881.00],[6,8332.20],[8,8816.40],[10,9420.00],[12,9888.30],[14,10214.40],[16,10401.60],[18,10509.90]],
+    "O-5":[[0,7295.40],[2,8218.20],[3,8787.00],[4,8894.10],[6,9249.60],[8,9461.40],[10,9928.50],[12,10271.70],[14,10715.10],[16,11391.30],[18,11713.80],[20,12032.70],[22,12394.80]]
+  },
+  bah: { with:{"O-3":4020,"O-4":4410,"O-5":4692}, without:{"O-3":3531,"O-4":3855,"O-5":3909} }, // 2026 Washington, DC MHA
+  bas: 328.48,
+  // 2026 DC locality: years spent in grade, step 1 pay, step 10 pay (GS-15 capped at $197,200)
+  gs: [ {years:3, pay:121785, max:158322, name:"GS-13"}, {years:5, pay:143913, max:187093, name:"GS-14"}, {years:99, pay:169279, max:197200, name:"GS-15"} ],
+  fersEmployee: 0.044
 };
 
-/* ===== analysis (pure functions) ===== */
-//@@ANALYSIS_START
-const DAY = 86400000;
-function toT(s){ const [y,m,d]=s.split("-").map(Number); return Date.UTC(y,m-1,d); }
-function fmtDate(t, opts){ return new Date(t).toLocaleDateString("en-US", Object.assign({timeZone:"UTC", month:"short", day:"numeric", year:"numeric"}, opts||{})); }
+function basicPay(grade, yos){
+  const tab = PAY.basic[grade]; let r = tab[0][1];
+  for (const [k,v] of tab) if (k===0 || yos > k) r = v;
+  return r;
+}
+function gradeAt(yos, pO4, pO5){ return yos >= pO5 ? "O-5" : (yos >= pO4 ? "O-4" : "O-3"); }
 
-function parseCSV(text){
-  const lines = text.trim().split(/\r?\n/);
-  const head = lines[0].split(",").map(s=>s.trim());
-  const col = name => head.indexOf(name);
-  const iD=0, iTP=col("THREEFYTP10"), iY=col("DGS10"), iU=col("DTWEXBGS");
-  if (iTP<0||iY<0||iU<0) throw new Error("fred.csv is missing one of THREEFYTP10, DGS10, DTWEXBGS");
-  const out = {tp:[], y:[], usd:[]};
-  for (let k=1;k<lines.length;k++){
-    const c = lines[k].split(",");
-    const t = toT(c[iD].trim());
-    const push = (arr,i)=>{ const v=(c[i]||"").trim(); if(v!==""&&v!=="."){ const n=+v; if(isFinite(n)) arr.push([t,n]); } };
-    push(out.tp,iTP); push(out.y,iY); push(out.usd,iU);
-  }
-  for (const k in out) out[k].sort((a,b)=>a[0]-b[0]);
-  return out;
+/* ===================== capital-market assumptions ===================== */
+function stockReturn(A, scenario, custom){
+  if (scenario==="custom") return custom;
+  const v = A.stocks[scenario];
+  return (v===null || v===undefined) ? A.stocks.conservative : v;
+}
+/* Portfolio expected geometric return (decimal, net of fees) and volatility. Inputs in percent. */
+function portfolio(w, A, scenario, custom, feePct){
+  const gS = stockReturn(A, scenario, custom)/100, gB = A.bonds.expected/100, gC = A.cash.expected/100;
+  const sS = A.stocks.vol/100, sB = A.bonds.vol/100, sC = A.cash.vol/100, rho = A.stock_bond_corr||0;
+  const aS = gS + sS*sS/2, aB = gB + sB*sB/2, aC = gC + sC*sC/2;          // arithmetic means
+  const a = w.s*aS + w.b*aB + w.c*aC;
+  const v = w.s*w.s*sS*sS + w.b*w.b*sB*sB + w.c*w.c*sC*sC + 2*w.s*w.b*rho*sS*sB;
+  return { g: a - v/2 - feePct/100, sigma: Math.sqrt(v), arith: a - feePct/100, gStock:gS };
 }
 
-/* last observation on or before t */
-function asOf(series, t){
-  let lo=0, hi=series.length-1, ans=-1;
-  while(lo<=hi){ const mid=(lo+hi)>>1; if(series[mid][0]<=t){ans=mid; lo=mid+1;} else hi=mid-1; }
-  return ans<0 ? null : {t:series[ans][0], v:series[ans][1]};
-}
+/* ===================== Monte Carlo ===================== */
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function makeNormal(seed){ const u=mulberry32(seed); let spare=null;
+  return ()=>{ if(spare!==null){const s=spare; spare=null; return s;}
+    let a=0,b=0; while(a===0)a=u(); while(b===0)b=u();
+    const r=Math.sqrt(-2*Math.log(a)); spare=r*Math.sin(2*Math.PI*b); return r*Math.cos(2*Math.PI*b); }; }
 
-function modDuration(yPct){
-  const y = yPct/100;
-  if (Math.abs(y) < 1e-6) return 10;
-  return (1 - Math.pow(1 + y/2, -20)) / y;
-}
-
-/* last observation in each Saturday–Friday week */
-function weekly(series){
-  const out=[]; let lastKey=null;
-  for (const p of series){
-    const key = Math.floor((Math.floor(p[0]/DAY) - 2) / 7);
-    if (key===lastKey) out[out.length-1]=p; else { out.push(p); lastKey=key; }
-  }
-  return out;
-}
-
-function stats(xs, ys){
-  const n=xs.length; if(n<8) return null;
-  const mx=xs.reduce((a,b)=>a+b,0)/n, my=ys.reduce((a,b)=>a+b,0)/n;
-  let sxx=0, syy=0, sxy=0;
-  for(let i=0;i<n;i++){ const dx=xs[i]-mx, dy=ys[i]-my; sxx+=dx*dx; syy+=dy*dy; sxy+=dx*dy; }
-  const beta = sxy/sxx, alpha = my - beta*mx;
-  let sse=0; for(let i=0;i<n;i++){ const e=ys[i]-alpha-beta*xs[i]; sse+=e*e; }
-  return { n, corr: sxy/Math.sqrt(sxx*syy), beta, alpha, residSd: Math.sqrt(sse/(n-2)) };
-}
-
-/* Friday-to-Friday changes: x = term premium (bp), y = dollar (log %), over [from, to) */
-function baseline(data, from, to){
-  let f = from; while (new Date(f).getUTCDay()!==5) f += DAY;
-  const xs=[], ys=[];
-  for (let t=f; t+7*DAY<to; t+=7*DAY){
-    const a1=asOf(data.tp,t), a2=asOf(data.tp,t+7*DAY), b1=asOf(data.usd,t), b2=asOf(data.usd,t+7*DAY);
-    if(!a1||!a2||!b1||!b2) continue;
-    if (t - b1.t > 7*DAY || t - a1.t > 7*DAY) continue;   // skip gaps before a series starts
-    xs.push((a2.v-a1.v)*100); ys.push(100*Math.log(b2.v/b1.v));
-  }
-  return stats(xs, ys);
-}
-
-function measure(data, startT, endT, years){
-  const tp0=asOf(data.tp,startT), tp1=asOf(data.tp,endT);
-  const y0=asOf(data.y,startT),  y1=asOf(data.y,endT);
-  const u0=asOf(data.usd,startT), u1=asOf(data.usd,endT);
-  if(!tp0||!tp1||!y0||!y1||!u0||!u1) return null;
-  const D = modDuration(y0.v);
-  const dTPbp = (tp1.v-tp0.v)*100;
-  const dYbp  = (y1.v-y0.v)*100;
-  const dUSD  = 100*Math.log(u1.v/u0.v);
-  const base = baseline(data, startT - years*365.25*DAY, startT);
-  const weeks = Math.max(1, (endT-startT)/(7*DAY));
-  let pred=null, gap=null, z=null;
-  if (base){ pred = base.alpha*weeks + base.beta*dTPbp; gap = dUSD - pred; z = gap/(base.residSd*Math.sqrt(weeks)); }
-  return { startT, endT, tp0, tp1, y0, y1, u0, u1, D, dTPbp, dYbp, dUSD,
-           pxFromTP: -D*dTPbp/100, pxFromY: -D*dYbp/100, base, pred, gap, z, weeks };
-}
-//@@ANALYSIS_END
-
-/* ===== rendering ===== */
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const f2 = (v,d=2)=> (v>=0?"+":"−")+Math.abs(v).toFixed(d);
-const abs = (v,d=1)=> Math.abs(v).toFixed(d);
-const sgnClass = v => v>0 ? "pos" : (v<0 ? "neg" : "");
-let DATA=null, histChart=null, usdChart=null, band={from:toT(CFG.windowStart), to:toT(CFG.windowEnd)};
-
-const bandPlugin = {
-  id:"band",
-  beforeDatasetsDraw(chart){
-    const x = chart.scales.x, a = chart.chartArea; if(!x||!band) return;
-    let x0 = x.getPixelForValue(band.from), x1 = x.getPixelForValue(band.to);
-    if (x1 < a.left || x0 > a.right) return;
-    x0=Math.max(x0,a.left); x1=Math.min(x1,a.right);
-    if (x1-x0 < 4){ const m=(x0+x1)/2; x0=m-2; x1=m+2; }
-    const ctx=chart.ctx; ctx.save();
-    ctx.fillStyle=css("--band"); ctx.fillRect(x0,a.top,x1-x0,a.bottom-a.top);
-    ctx.strokeStyle=css("--band-edge"); ctx.lineWidth=1;
-    ctx.beginPath(); ctx.moveTo(x0,a.top); ctx.lineTo(x0,a.bottom); ctx.moveTo(x1,a.top); ctx.lineTo(x1,a.bottom); ctx.stroke();
-    ctx.restore();
-  }
-};
-
-function baseOptions(leftTitle, rightTitle){
-  const ink=css("--muted"), rule=css("--rule");
-  return {
-    responsive:true, maintainAspectRatio:false, animation:false, parsing:false, normalized:true,
-    interaction:{mode:"index", intersect:false},
-    elements:{point:{radius:0, hoverRadius:3}, line:{borderWidth:1.8, tension:0}},
-    plugins:{ legend:{display:false},
-      decimation:{enabled:true, algorithm:"lttb", samples:900},
-      tooltip:{ callbacks:{ title: items => items.length ? fmtDate(items[0].parsed.x) : "",
-                            label: it => ` ${it.dataset.label}: ${it.parsed.y.toFixed(it.dataset.dp)}` } } },
-    scales:{
-      x:{ type:"linear", grid:{color:rule, drawTicks:false}, border:{color:rule},
-          ticks:{ color:ink, maxRotation:0, autoSkip:true, maxTicksLimit:8 } },
-      yL:{ position:"left", grid:{color:rule}, border:{display:false}, ticks:{color:ink}, title:{display:true, text:leftTitle, color:ink} },
-      yR:{ position:"right", grid:{display:false}, border:{display:false}, ticks:{color:ink}, title:{display:true, text:rightTitle, color:ink} }
+/* For each path, the balance at year-end y is  S0*A[y] + C*B[y]  where C is the first monthly contribution.
+   Storing A and B lets every question (any contribution, any confidence) be answered without re-simulating. */
+function simulate(p, years, contribGrowthPct, nPaths, seed){
+  const muM = Math.log(1+p.g)/12;
+  const sdM = Math.sqrt(Math.log(1 + p.sigma*p.sigma/Math.pow(1+p.arith,2))/12);
+  const rnd = makeNormal(seed||42), cg = contribGrowthPct/100;
+  const A = new Float64Array(nPaths*(years+1)), B = new Float64Array(nPaths*(years+1));
+  for (let i=0;i<nPaths;i++){
+    let a=1, b=0, c=1; A[i*(years+1)]=1; B[i*(years+1)]=0;
+    for (let y=1;y<=years;y++){
+      for (let m=0;m<12;m++){ const gr=Math.exp(muM + (sdM? sdM*rnd():0)); a*=gr; b=b*gr + c; }
+      c *= 1+cg; A[i*(years+1)+y]=a; B[i*(years+1)+y]=b;
     }
-  };
-}
-
-function makeChart(id, datasets, leftTitle, rightTitle){
-  const opts = baseOptions(leftTitle, rightTitle);
-  const chart = new Chart(document.getElementById(id), { type:"line", data:{datasets}, options:opts, plugins:[bandPlugin] });
-  chart.options.scales.x.ticks.callback = v => {
-    const span = chart.scales.x.max - chart.scales.x.min, d = new Date(v);
-    return span < 3.2*365*DAY ? d.toLocaleDateString("en-US",{timeZone:"UTC",month:"short",year:"2-digit"}) : String(d.getUTCFullYear());
-  };
-  return chart;
-}
-
-function setRange(chart, series, yearsOrAll){
-  const last = series[series.length-1][0];
-  const first = series[0][0];
-  chart.options.scales.x.min = yearsOrAll==="all" ? first : last - (+yearsOrAll)*365.25*DAY;
-  chart.options.scales.x.max = last;
-  fitY(chart);
-  chart.update("none");
-}
-
-/* tighten y-axes to visible data */
-function fitY(chart){
-  const xmin=chart.options.scales.x.min, xmax=chart.options.scales.x.max;
-  for (const axis of ["yL","yR"]){
-    let lo=Infinity, hi=-Infinity;
-    chart.data.datasets.filter(d=>d.yAxisID===axis).forEach(d=>d.data.forEach(p=>{ if(p.x>=xmin&&p.x<=xmax){ lo=Math.min(lo,p.y); hi=Math.max(hi,p.y);} }));
-    if (lo<hi){ const pad=(hi-lo)*0.08; chart.options.scales[axis].min=lo-pad; chart.options.scales[axis].max=hi+pad; }
   }
+  return {A, B, n:nPaths, years};
 }
+function deterministic(p, years, contribGrowthPct){ return simulate({g:p.g, sigma:0, arith:p.g}, years, contribGrowthPct, 1, 1); }
+function quantile(sorted, q){ if(!sorted.length) return NaN; const pos=(sorted.length-1)*q, lo=Math.floor(pos), hi=Math.ceil(pos); return sorted[lo]+(sorted[hi]-sorted[lo])*(pos-lo); }
 
-function wireRange(groupName, chartGetter, seriesGetter){
-  const group = document.querySelector(`.seg[data-chart="${groupName}"]`);
-  group.addEventListener("click", e=>{
-    const b = e.target.closest("button"); if(!b) return;
-    group.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", x===b?"true":"false"));
-    setRange(chartGetter(), seriesGetter(), b.dataset.range);
-  });
-}
-
-function buildCharts(){
-  const tpW = weekly(DATA.tp), yW = weekly(DATA.y);
-  const durW = yW.map(p=>({x:p[0], y:modDuration(p[1])}));
-  histChart = makeChart("histChart", [
-    {label:"Term premium (%)", data:tpW.map(p=>({x:p[0],y:p[1]})), yAxisID:"yL", borderColor:css("--tp"), dp:2},
-    {label:"Modified duration (yrs)", data:durW.filter(p=>p.x>=tpW[0][0]), yAxisID:"yR", borderColor:css("--dur"), dp:2}
-  ], "Term premium, %", "Duration, years");
-  setRange(histChart, DATA.tp, "all");
-
-  const usdStart = DATA.usd[0][0];
-  usdChart = makeChart("usdChart", [
-    {label:"Term premium (%)", data:DATA.tp.filter(p=>p[0]>=usdStart).map(p=>({x:p[0],y:p[1]})), yAxisID:"yL", borderColor:css("--tp"), dp:2},
-    {label:"Broad dollar index", data:DATA.usd.map(p=>({x:p[0],y:p[1]})), yAxisID:"yR", borderColor:css("--usd"), dp:2}
-  ], "Term premium, %", "Dollar index");
-  setRange(usdChart, DATA.usd, "3");
-
-  wireRange("hist", ()=>histChart, ()=>DATA.tp);
-  wireRange("usd", ()=>usdChart, ()=>DATA.usd);
-
-  const mq = matchMedia("(prefers-color-scheme: dark)");
-  mq.addEventListener && mq.addEventListener("change", recolor);
-}
-
-function recolor(){
-  for (const [chart, cols] of [[histChart,["--tp","--dur"]],[usdChart,["--tp","--usd"]]]){
-    chart.data.datasets.forEach((d,i)=>d.borderColor=css(cols[i]));
-    for (const ax of ["x","yL","yR"]){ const s=chart.options.scales[ax]; s.ticks.color=css("--muted"); if(s.grid) s.grid.color=css("--rule"); if(s.title) s.title.color=css("--muted"); if(s.border) s.border.color=css("--rule"); }
-    chart.update("none");
+function planStats(sim, S0, C, target){
+  const Y=sim.years, k=Y+1, need=[], fin=[]; let hits=0;
+  for (let i=0;i<sim.n;i++){
+    const a=sim.A[i*k+Y], b=sim.B[i*k+Y], bal=S0*a + C*b;
+    fin.push(bal); if (bal>=target) hits++;
+    need.push(Math.max(0,(target - S0*a)/b));
   }
+  need.sort((x,y)=>x-y); fin.sort((x,y)=>x-y);
+  return { prob: hits/sim.n, need, fin };
 }
+/* required first-month contribution so that a share `conf` of paths reach the target */
+function requiredFor(stats, conf){ return quantile(stats.need, conf); }
+function requiredDet(det, S0, target){ const Y=det.years; return Math.max(0,(target - S0*det.A[Y])/det.B[Y]); }
 
-function tableHTML(m){
-  const b=m.base;
-  const row=(label, a, z, chg, cls, note)=>`<tr${cls?` class="${cls}"`:""}><td>${label}${note?`<div class="note">${note}</div>`:""}</td><td>${a}</td><td>${z}</td><td>${chg}</td></tr>`;
-  let h = `<thead><tr><th>${fmtDate(m.startT)} to ${fmtDate(m.endT)}</th><th>Start</th><th>End</th><th>Change</th></tr></thead><tbody>`;
-  h += row("10-yr term premium", m.tp0.v.toFixed(2)+"%", m.tp1.v.toFixed(2)+"%", `<span class="${sgnClass(m.dTPbp)}">${f2(m.dTPbp,0)} bp</span>`, "key-row");
-  h += row("10-yr Treasury yield", m.y0.v.toFixed(2)+"%", m.y1.v.toFixed(2)+"%", `${f2(m.dYbp,0)} bp`);
-  h += row("Modified duration", m.D.toFixed(2)+" yrs", modDuration(m.y1.v).toFixed(2)+" yrs", "");
-  h += row("Price change from the term premium alone", "", "", `${f2(m.pxFromTP,2)}%`, "key-row", "−duration × change in term premium");
-  h += row("Price change from the full yield move", "", "", `${f2(m.pxFromY,2)}%`);
-  h += row("Broad dollar index", m.u0.v.toFixed(2), m.u1.v.toFixed(2), `<span class="${sgnClass(-m.dUSD)}">${f2(m.dUSD,2)}%</span>`, "key-row");
-  if (b){
-    h += `<tr><td colspan="4" style="padding-top:1.1rem;font-weight:600">Baseline: ${b.n} weekly changes in the ${CFG.baselineYears} years before</td></tr>`;
-    h += row("Correlation, term premium vs dollar", "", "", b.corr.toFixed(2));
-    h += row("Dollar move per +10 bp term premium", "", "", `${f2(b.beta*10,2)}%`);
-    h += row("Dollar move the baseline predicted", "", "", `${f2(m.pred,2)}%`);
-    h += row("Actual minus predicted", "", "", `${f2(m.gap,2)} pts`, "key-row");
-    h += row("Size of the surprise", "", "", `${abs(m.z,1)} sd`, "", "gap ÷ baseline residual s.d., scaled to window length");
+function bands(sim, S0, C){
+  const k=sim.years+1, out=[];
+  for (let y=0;y<=sim.years;y++){
+    const v=[]; for (let i=0;i<sim.n;i++) v.push(S0*sim.A[i*k+y] + C*sim.B[i*k+y]);
+    v.sort((x,z)=>x-z); out.push({p10:quantile(v,.1), p50:quantile(v,.5), p90:quantile(v,.9)});
   }
-  return h+"</tbody>";
+  return out;
 }
 
-function renderDefault(m){
-  const tpWord = m.dTPbp>=0 ? "rose" : "fell";
-  const usdWord = m.dUSD>=0 ? "rose" : "fell";
-  document.getElementById("heroClaim").innerHTML =
-    `From ${fmtDate(m.startT,{year:undefined})} to ${fmtDate(m.endT)}, the 10-year term premium <b class="tp">${tpWord} ${abs(m.dTPbp,0)} basis points</b>. ` +
-    `At a duration of <b class="dur">${m.D.toFixed(1)} years</b>, that alone is a <b>${abs(m.pxFromTP,1)}% price ${m.pxFromTP<0?"loss":"gain"}</b> on a 10-year Treasury. ` +
-    `Over the same days the broad dollar index <b class="usd">${usdWord} ${abs(m.dUSD,1)}%</b>.`;
+/* ===================== annuity math (pension as a bond) ===================== */
+/* value at time 0 of 1/yr paid annually in arrears for n years, starting after `defer` years, at real rate r */
+function annuityPV(r, n, defer){ if(n<=0) return 0; const f = Math.abs(r)<1e-9 ? n : (1-Math.pow(1+r,-n))/r; return f*Math.pow(1+r,-(defer||0)); }
+function annuityDuration(r, n, defer){ // modified duration
+  let pv=0, t=0; for (let i=1;i<=n;i++){ const ti=i+(defer||0), d=Math.pow(1+r,-ti); pv+=d; t+=ti*d; }
+  return pv ? (t/pv)/(1+r) : 0;
+}
 
-  const b = m.base;
-  const paras = [];
-  paras.push(`<p><b>The other market is the U.S. dollar</b>, measured by the Federal Reserve’s nominal broad dollar index. <b>The window is ${fmtDate(m.startT)} to ${fmtDate(m.endT)}</b>: from the close two days after the April 2 tariff announcement, when the 10-year yield had briefly fallen, to the close of the following week.</p>`);
-  paras.push(`<p>In that week the term premium ${tpWord} ${abs(m.dTPbp,0)} bp and the 10-year yield moved ${f2(m.dYbp,0)} bp. With modified duration at ${m.D.toFixed(2)} years, the term-premium move by itself implies a ${f2(m.pxFromTP,2)}% change in the price of a 10-year Treasury. The dollar ${usdWord} ${abs(m.dUSD,2)}%.</p>`);
-  if (b){
-    const usual = b.corr>0.1 ? `the two usually moved in the same direction (correlation ${b.corr.toFixed(2)})`
-                : b.corr<-0.1 ? `the two already tended to move in opposite directions (correlation ${b.corr.toFixed(2)})`
-                : `the two were close to unrelated week to week (correlation ${b.corr.toFixed(2)})`;
-    paras.push(`<p>In the ${CFG.baselineYears} years before, ${usual}. Applying that baseline to this week’s term-premium change predicts a dollar move of ${f2(m.pred,2)}%. The actual move differed from that by ${f2(m.gap,2)} percentage points, a ${abs(m.z,1)}-standard-deviation surprise.</p>`);
+/* ===================== career paths (real, today's dollars) ===================== */
+function careerPaths(o){
+  // o: age0, yos0, retAge, planTo, r (real return, decimal), rPension (real discount), sr, deps, pO4, pO5,
+  //    bonus, bonusThru, sepYOS, civ2, finStart, finGrowth, match, mba, mha, S0
+  const N = Math.max(1, Math.round(o.retAge - o.age0));
+  const navyYear = (yos)=>{ const g=gradeAt(yos,o.pO4,o.pO5), basic=basicPay(g,yos)*12;
+    const bah=PAY.bah[o.deps][g]*12, bas=PAY.bas*12, bonus=(yos < o.bonusThru ? o.bonus : 0);
+    return {basic, gross: basic+bah+bas+bonus}; };
+  const grow = (bal, contrib)=> bal*(1+o.r) + contrib*(1+o.r/2);
+
+  function run(kind){
+    let bal=o.S0, basics=[], civYears=0, civPays=[], pension=0, pensionStart=null, sepDone=false, milYears=0;
+    const rows=[];
+    for (let t=0;t<N;t++){
+      const age=o.age0+t, yos=o.yos0+t; let income=0, contrib=0, note="";
+      const inNavy = kind==="navy" ? yos < 20 : yos < o.sepYOS;
+      if (inNavy){
+        const n=navyYear(yos); basics.push(n.basic); income=n.gross;
+        contrib = o.sr*n.gross + 0.05*n.basic; note=gradeAt(yos,o.pO4,o.pO5);
+      } else if (kind==="navy"){
+        if (!pension){ const h=basics.slice(-3); pension = 0.02*20*(h.reduce((a,b)=>a+b,0)/h.length); pensionStart=age; }
+        const k = age - pensionStart, sal = o.civ2*Math.pow(1.01,k);
+        income = sal + pension; contrib = o.sr*income + o.match*sal; note="Retired O-5 + civilian job";
+      } else {
+        if (!sepDone){ sepDone=true; milYears=Math.min(yos, 20);
+          if (kind==="fed"){ let paid=0; for (let y=0.5; y<milYears; y+=1) paid += basicPay(gradeAt(y,o.pO4,o.pO5), y)*12;
+            bal -= 0.03*paid; } }   // military service buy-back deposit: 3% of all basic pay earned
+        const k = yos - o.sepYOS;   // years since leaving
+        if (kind==="fin"){
+          if (o.mba && k < 2){ income = o.mha*12; contrib = 0; note="MBA on GI Bill"; }
+          else { const j = k - (o.mba?2:0);
+            const sal = o.finStart*Math.pow(1+o.finGrowth, Math.min(j,10))*Math.pow(1.01, Math.max(0,j-10));
+            income=sal; contrib = o.sr*sal + o.match*sal; note="Private finance"; }
+        } else {
+          let acc=0, G=PAY.gs[PAY.gs.length-1];
+          for (const g of PAY.gs){ if (k < acc+g.years){ G=g; break; } acc+=g.years; }
+          const sal = Math.min(G.max, G.pay*Math.pow(1.03, k-acc));  // within-grade steps, ~3% each, up to step 10
+          income=sal; civYears++; civPays.push(sal);
+          contrib = o.sr*sal*(1-PAY.fersEmployee) + 0.05*sal; note = G.name;
+        }
+      }
+      bal = grow(bal, contrib);
+      rows.push({age:age+1, bal, income, contrib, note, accrued: sepDone ? milYears + civYears : 0});
+    }
+    // pensions payable from retirement
+    let pens = [];
+    if (kind==="navy" && pension) pens.push({amt:pension, start:pensionStart});
+    if (kind==="fed" && civYears>0){
+      const tot = civYears + milYears, h=civPays.slice(-3), high3=h.reduce((a,b)=>a+b,0)/h.length;
+      const startAge = Math.max(62, o.retAge), mult = (o.retAge>=62 && tot>=20) ? 0.011 : 0.01;  // 1.1% needs age 62+ at separation
+      pens.push({amt: mult*tot*high3, start:startAge, years:tot});
+    }
+    // wealth = invested savings + value of pensions earned (valued at each age)
+    const pvAt = (age)=> pens.reduce((s,p)=>{ const from=Math.max(age,p.start), n=o.planTo-from, defer=from-age; return s + p.amt*annuityPV(o.rPension, n, defer); },0);
+    // Pension value counted in wealth: Navy only once 20 years are done (BRS cliff vesting);
+    // FERS accrues year by year, so count the share of the final annuity earned so far.
+    const fedTot = pens.length && kind==="fed" ? pens[0].years : 0;
+    rows.forEach(r=>{
+      if (kind==="navy") r.pv = (pension && r.age >= pensionStart) ? pvAt(r.age) : 0;
+      else if (kind==="fed") r.pv = fedTot ? pvAt(r.age) * Math.min(1, r.accrued/fedTot) : 0;
+      else r.pv = 0;
+      r.wealth = r.bal + r.pv; });
+    return { kind, rows, pens, final: rows[rows.length-1], pvAt };
   }
-  if (m.dTPbp>0 && m.dUSD<0){
-    paras.push(`<p><b>Reading.</b> A higher term premium normally reflects more demand for compensation to hold Treasuries. If that came from a stronger U.S. outlook or higher expected rates, the dollar would tend to rise with it. Here investors demanded more to hold Treasuries and paid less for dollars at the same time, which is the pattern expected when holders step back from U.S. assets as a group. That is consistent with the “sell America” reading of April 2025, though one week of data cannot separate it from the other shocks of that week.</p>`);
-  } else {
-    paras.push(`<p><b>Reading.</b> In this data vintage the window does not show the term premium rising while the dollar falls, so the “sell America” reading is not supported here. Check the window dates against the chart above.</p>`);
+  return { navy: run("navy"), fin: run("fin"), fed: run("fed"), N };
+}
+//@@ENGINE_END
+
+/* ===================== page ===================== */
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const money = (v, d=0) => (v<0?"−":"")+"$"+Math.abs(v).toLocaleString("en-US",{maximumFractionDigits:d, minimumFractionDigits:d});
+const big = v => Math.abs(v)>=1e6 ? (v<0?"−":"")+"$"+(Math.abs(v)/1e6).toFixed(2)+"M" : Math.abs(v)>=1e3 ? (v<0?"−":"")+"$"+Math.round(Math.abs(v)/1e3)+"K" : money(v);
+const pct = (v,d=1) => v.toFixed(d)+"%";
+const fmtDate = s => { const [y,m,d]=s.split("-").map(Number); return new Date(Date.UTC(y,m-1,d||1)).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric",year:"numeric"}); };
+let M=null, fanChart=null, careerChart=null, rateChart=null, recChart=null;
+const state = { targetMode:"future", scenario:"conservative", fanUnits:"future" };
+const SCEN_LABEL = { conservative:"Conservative", building_block:"Base", historical:"Historical avg", custom:"Custom" };
+
+function num(id){ const v=parseFloat($(id).value); return isFinite(v)?v:0; }
+function weights(){ const s=num("wStock")/100, rest=1-s, b=rest*num("wBondShare")/100; return {s, b, c:Math.max(0,rest-b)}; }
+
+function segWire(id, key, after){
+  $(id).addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return;
+    $(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", x===b?"true":"false"));
+    state[key]=b.dataset.v; after(); });
+}
+
+function baseChartOpts(yTitle, yFmt){
+  const ink=css("--muted"), rule=css("--rule");
+  return { responsive:true, maintainAspectRatio:false, animation:false,
+    interaction:{mode:"index", intersect:false},
+    elements:{point:{radius:0, hoverRadius:4, hitRadius:8}, line:{borderWidth:2, tension:0}},
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: it => ` ${it.dataset.label}: ${yFmt(it.parsed.y)}` } } },
+    scales:{ x:{ type:"linear", grid:{color:rule, drawTicks:false}, border:{color:rule}, ticks:{color:ink, maxRotation:0, autoSkip:true, maxTicksLimit:9} },
+             y:{ grid:{color:rule}, border:{display:false}, ticks:{color:ink, callback:yFmt}, title:{display:!!yTitle, text:yTitle, color:ink} } } };
+}
+
+/* ---------- planner ---------- */
+function updatePlan(){
+  if (!M) return;
+  const A=M.assumptions, age=num("age"), ret=Math.max(age+1, num("retAge")), Y=Math.round(ret-age);
+  const infl=A.inflation/100, w=weights(), S0=num("savings"), C=num("monthly"), cg=num("contribGrowth");
+  const defl = Math.pow(1+infl, Y);
+  const targetFuture = state.targetMode==="future" ? num("target") : num("target")*defl;
+  const p = portfolio(w, A, state.scenario, num("customStock"), num("fee"));
+  $("customWrap").hidden = state.scenario!=="custom";
+  $("scenNote").textContent = {conservative:"(priced off today’s market)", building_block:"(TIPS + 4-pt premium + inflation)", historical:"(long-run average, not market-implied)", custom:""}[state.scenario] + (state.scenario!=="custom" ? ": stocks "+pct(stockReturn(A,state.scenario,0),1) : "");
+  $("wStockOut").textContent = Math.round(w.s*100)+"%";
+  $("wBondOut").textContent = Math.round(w.b*100)+"% bonds, "+Math.round(w.c*100)+"% cash";
+  $("barS").style.width=(w.s*100)+"%"; $("barB").style.width=(w.b*100)+"%"; $("barC").style.width=(w.c*100)+"%";
+  $("allocText").textContent = `Expected return ${pct(p.g*100,2)} a year after fees, volatility ${pct(p.sigma*100,1)}.`;
+
+  const sim = simulate(p, Y, cg, 2000, 42), det = deterministic(p, Y, cg);
+  const st = planStats(sim, S0, C, targetFuture), conf=parseFloat($("conf").value);
+  const needConf = requiredFor(st, conf), needDet = requiredDet(det, S0, targetFuture);
+  const medFinal = quantile(st.fin, .5);
+  const todayTarget = targetFuture/defl;
+
+  $("planTiles").innerHTML = [
+    tile("lead", `To reach the goal with ${Math.round(conf*100)}% confidence`, money(Math.ceil(needConf/10)*10)+"/mo", `first-year amount, rising ${cg}% a year`),
+    tile("", "If returns come in exactly as expected", money(Math.ceil(needDet/10)*10)+"/mo", `at ${pct(p.g*100,2)} a year`),
+    tile("", `Chance ${money(C)}/mo gets you there`, Math.round(st.prob*100)+"%", `out of 2,000 simulated markets`),
+    tile("", `Middle outcome at ${ret}`, big(medFinal), `${big(medFinal/defl)} in today’s dollars`),
+    tile("", "Your goal in today’s dollars", big(todayTarget), `${pct(A.inflation,2)} a year inflation, the bond market’s forecast`),
+    tile("", "Income it supports (4% a year)", money(targetFuture*0.04/defl)+"/yr", "in today’s dollars")
+  ].join("");
+
+  // headline
+  $("heroH1").textContent = `At ${age}, investing about ${money(Math.ceil(needConf/10)*10)} a month gets you to ${big(state.targetMode==="future"?targetFuture:num("target"))}${state.targetMode==="today"?" (today’s dollars)":""} by ${ret}.`;
+  $("heroClaim").innerHTML = `That is the amount that works in <b>${Math.round(conf*100)}% of 2,000 simulated markets</b>, using a stock return of <b>${pct(p.gStock*100,1)} a year</b>${state.scenario==="conservative"?" implied by today’s prices":` (${SCEN_LABEL[state.scenario]} case)`}${p.gStock*100 < A.stocks.historical-1 ? `, below the ~${A.stocks.historical.toFixed(0)}% historical average because stocks are expensive today` : ""}, with bonds paying ${pct(A.bonds.expected,2)}. A ${big(targetFuture)} balance in ${ret-age} years buys what <b>${big(todayTarget)}</b> buys today.`;
+
+  // fan chart
+  const bd = bands(sim, S0, C), unitToday = state.fanUnits==="today";
+  const f = y => unitToday ? Math.pow(1+infl, -y) : 1;
+  const pts = k => bd.map((b,y)=>({x:age+y, y:b[k]*f(y)}));
+  const tgt = bd.map((_,y)=>({x:age+y, y: unitToday ? todayTarget : targetFuture}));
+  const ds = [
+    {label:"90th percentile", data:pts("p90"), borderColor:"transparent", backgroundColor:css("--fan"), fill:"+1", pointRadius:0},
+    {label:"10th percentile", data:pts("p10"), borderColor:"transparent", backgroundColor:css("--fan"), fill:false, pointRadius:0},
+    {label:"Median", data:pts("p50"), borderColor:css("--s1"), fill:false},
+    {label:"Goal", data:tgt, borderColor:css("--target"), borderDash:[6,4], borderWidth:1.5, fill:false}
+  ];
+  if (window.Chart){
+    if (!fanChart){ const o=baseChartOpts(unitToday?"Today’s dollars":"Future dollars", v=>big(v));
+      o.scales.x.ticks.callback = v=>"Age "+v; o.plugins.tooltip.callbacks.title = it=> it.length?("Age "+it[0].parsed.x):"";
+      o.plugins.tooltip.filter = it => it.dataset.label!=="Goal" || it.dataIndex===0;
+      fanChart = new Chart($("fanChart"), {type:"line", data:{datasets:ds}, options:o});
+    } else { fanChart.data.datasets=ds; fanChart.options.scales.y.title.text = unitToday?"Today’s dollars":"Future dollars"; fanChart.update("none"); }
   }
-  document.getElementById("finding").innerHTML = paras.join("");
-  document.getElementById("defaultTable").innerHTML = tableHTML(m);
+  $("fanNote").textContent = `Monthly contributions of ${money(C)}, rising ${cg}% a year; ${Math.round(w.s*100)}/${Math.round(w.b*100)}/${Math.round(w.c*100)} stocks/bonds/cash, rebalanced. One in ten simulated paths ends below the shaded band and one in ten above it.`;
+  let th = `<thead><tr><th>Age</th><th>Low (10th pct)</th><th>Middle</th><th>High (90th pct)</th></tr></thead><tbody>`;
+  bd.forEach((b,y)=>{ if (y%5===0 || y===bd.length-1) th += `<tr><td>${age+y}</td><td>${big(b.p10*f(y))}</td><td>${big(b.p50*f(y))}</td><td>${big(b.p90*f(y))}</td></tr>`; });
+  $("fanTable").innerHTML = th+"</tbody>";
+
+  // sensitivity
+  const ages=[55,60,62,65,67].filter(a=>a>age), scen=["conservative","building_block","historical"];
+  let sh = `<thead><tr><th>Retire at</th>${scen.map(s=>`<th>${SCEN_LABEL[s]}<div class="note">stocks ${pct(stockReturn(A,s,0),1)}</div></th>`).join("")}</tr></thead><tbody>`;
+  for (const a of ages){
+    const yrs=a-age, tF = state.targetMode==="future" ? num("target") : num("target")*Math.pow(1+infl,yrs);
+    sh += `<tr${a===ret?' class="key-row"':""}><td>${a}</td>` + scen.map(s=>{
+      const ps = portfolio(w, A, s, 0, num("fee")), d=deterministic(ps, yrs, cg);
+      return `<td${s===state.scenario&&a===ret?' class="hi"':""}>${money(Math.ceil(requiredDet(d,S0,tF)/10)*10)}/mo</td>`; }).join("") + `</tr>`;
+  }
+  $("sensTable").innerHTML = sh+"</tbody>";
+  updateCareer();
+}
+function tile(cls,k,v,s){ return `<div class="tile ${cls}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s||""}</div></div>`; }
+
+/* ---------- markets ---------- */
+function renderMarket(){
+  const m=M.market, A=M.assumptions, o=M.outlook;
+  const ey = m.cape ? 100/m.cape : null;           // cyclically adjusted earnings yield (real)
+  const excess = ey!==null ? ey - m.real10 : null;
+  const prem = A.stocks.conservative - A.bonds.expected;
+  $("mktTiles").innerHTML = [
+    tile("lead","10-yr Treasury yield", pct(m.y10,2), "what bonds pay now"),
+    tile("","10-yr TIPS real yield", pct(m.real10,2), "return above inflation, risk-free"),
+    tile("","Inflation the market expects", pct(m.breakeven10,2), "10-yr breakeven, per year"),
+    tile("","3-month T-bill", pct(m.tbill3m,2), "cash today"),
+    tile("","Shiller CAPE", m.cape? m.cape.toFixed(1):"n/a", m.cape_as_of?`as of ${m.cape_as_of}; long-run mean ~17`:"long-run mean ~17"),
+    tile("","VIX", m.vix? m.vix.toFixed(1):"n/a", "expected S&P volatility, next 30 days"),
+    tile("","Recession within 12 months", pct(o.recession_prob_12m*100,0), "yield-curve model"),
+    tile("","S&P 500", m.sp500&&m.sp500.level? m.sp500.level.toLocaleString("en-US",{maximumFractionDigits:0}):"n/a",
+      m.sp500&&m.sp500.return_1y_pct!==undefined? `${m.sp500.return_1y_pct>=0?"+":"−"}${Math.abs(m.sp500.return_1y_pct).toFixed(1)}% past year`:"index level")
+  ].join("");
+
+  const curveTxt = o.curve==="inverted" ? "inverted, the classic warning sign" : (o.curve==="flat" ? "nearly flat" : "upward-sloping again");
+  const paras=[];
+  paras.push(`<p><b>Stocks are priced for lower returns than people expect.</b> At a CAPE of ${m.cape?m.cape.toFixed(1):"n/a"}, the S&P 500’s cyclically adjusted earnings yield is ${ey!==null?pct(ey,2):"n/a"}${excess!==null?`, which is ${excess<0?`<b>${pct(Math.abs(excess),2)} below</b>`:`${pct(excess,2)} above`} the ${pct(m.real10,2)} real yield on a risk-free 10-year TIPS`:""}. The valuation-based estimate of the S&P’s long-run return is ${A.stocks.cape_based?pct(A.stocks.cape_based,1):"n/a"} a year, and the building-block estimate is ${pct(A.stocks.building_block,1)}. The planner’s conservative case averages a 3-point-premium version of the second with the first: <b>${pct(A.stocks.conservative,1)}</b>.</p>`);
+  paras.push(`<p><b>Bonds are worth owning again.</b> The 10-year Treasury yields ${pct(m.y10,2)}, so stocks are expected to beat bonds by only about <b>${pct(prem,1)} a year</b> on the conservative case. For a young investor that does not argue for abandoning stocks, since the horizon is long, but it does argue against plugging 10% into a retirement calculator. Doing so would understate the savings you need by a large margin; compare the columns in the table above.</p>`);
+  paras.push(`<p><b>The next 12 months.</b> The 10-year minus 3-month spread averages ${(m.spread_10y3m_month_avg).toFixed(2)} points this month, so the curve is ${curveTxt}. The New York Fed’s model turns that into a <b>${pct(o.recession_prob_12m*100,0)}</b> chance of a recession within a year${o.recession_prob_12m<0.2?", below the roughly 30% level that preceded past recessions":""}. Inflation expectations of ${pct(m.breakeven10,2)} sit close to the Fed’s 2% target. ${m.vix? (m.vix<20?`The VIX at ${m.vix.toFixed(1)} says options traders see ordinary volatility ahead.`:`The VIX at ${m.vix.toFixed(1)} says options traders are paying up for protection.`):""} For a saver this mix points to keeping contributions steady, since a downturn in the next year would mean buying at lower prices, and to holding some bonds now that they pay well above inflation.</p>`);
+  $("mktStory").innerHTML = paras.join("");
+
+  const row=(a,ret,vol,how)=>`<tr><td>${a}<div class="note">${how}</div></td><td>${ret}</td><td>${vol}</td></tr>`;
+  $("cmaTable").innerHTML = `<thead><tr><th>Asset, expected return per year</th><th>Return</th><th>Volatility</th></tr></thead><tbody>`+
+    row("Stocks, conservative", pct(A.stocks.conservative,2), pct(A.stocks.vol,1), "average of valuation and building-block estimates")+
+    row("Stocks, base", pct(A.stocks.building_block,2), pct(A.stocks.vol,1), `TIPS ${pct(m.real10,2)} + 4.0 premium + inflation ${pct(m.breakeven10,2)}`)+
+    row("Stocks, valuation (CAPE)", A.stocks.cape_based?pct(A.stocks.cape_based,2):"n/a", "", `1 ÷ CAPE + inflation`)+
+    row("Stocks, historical average", pct(A.stocks.historical,1), "", "for comparison; not market-implied")+
+    row("Bonds (10-yr Treasury fund)", pct(A.bonds.expected,2), pct(A.bonds.vol,1), "starting yield; volatility = duration × yield volatility")+
+    row("Cash (T-bills)", pct(A.cash.expected,2), pct(A.cash.vol,1), `inflation + 0.5; today’s bill pays ${pct(A.cash.current_tbill,2)}`)+
+    `</tbody>`;
+
+  if (!window.Chart) return;
+  const H=M.history||{}, toPts = arr => (arr||[]).map(([d,v])=>({x:Date.parse(d), y:v}));
+  if (H.y10 && H.y10.length){
+    const o=baseChartOpts("Percent", v=>v.toFixed(2)+"%");
+    o.scales.x.ticks.callback = v=> new Date(v).toLocaleDateString("en-US",{month:"short",year:"2-digit",timeZone:"UTC"});
+    o.plugins.tooltip.callbacks.title = it=> it.length? new Date(it[0].parsed.x).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric",year:"numeric"}):"";
+    rateChart = new Chart($("rateChart"), {type:"line", data:{datasets:[
+      {label:"10-yr Treasury", data:toPts(H.y10), borderColor:css("--s1")},
+      {label:"10-yr TIPS real", data:toPts(H.real10), borderColor:css("--s2")},
+      {label:"10-yr breakeven", data:toPts(H.breakeven10), borderColor:css("--s3")} ]}, options:o});
+  } else { $("rateChart").parentElement.outerHTML = `<p class="note">The three-year history appears after the first scheduled data refresh.</p>`; }
+  if (H.recession_prob && H.recession_prob.length){
+    const o=baseChartOpts("Probability", v=>Math.round(v*100)+"%");
+    o.scales.x.ticks.callback = v=> String(new Date(v).getUTCFullYear()); o.scales.y.min=0;
+    o.plugins.tooltip.callbacks.title = it=> it.length? new Date(it[0].parsed.x).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",year:"numeric"}):"";
+    recChart = new Chart($("recChart"), {type:"line", data:{datasets:[{label:"Recession probability", data:toPts(H.recession_prob), borderColor:css("--s1")}]}, options:o});
+  } else { $("recChart").parentElement.outerHTML = `<p class="note">The ten-year history appears after the first scheduled data refresh.</p>`; }
 }
 
-function renderExplore(m){
-  const el=document.getElementById("exploreTable");
-  el.innerHTML = m ? tableHTML(m) : `<tbody><tr><td>No data for that window. Pick dates after Jan 2006, when the dollar index begins.</td></tr></tbody>`;
+/* ---------- career ---------- */
+function updateCareer(){
+  if (!M) return;
+  const A=M.assumptions, age=num("age"), ret=Math.max(age+1,num("retAge")), w=weights();
+  const p = portfolio(w, A, state.scenario, num("customStock"), num("fee"));
+  const infl=A.inflation/100, rReal=(1+p.g)/(1+infl)-1, rP=M.market.real10/100;
+  const o = { age0:age, yos0:num("yos0"), retAge:ret, planTo:num("planTo"), r:rReal, rPension:rP, sr:num("sr")/100,
+    deps:$("deps").value, pO4:num("pO4"), pO5:num("pO5"), bonus:num("nukeBonus"), bonusThru:num("nukeThru"),
+    sepYOS:num("sepYOS"), civ2:num("civ2"), finStart:num("finStart"), finGrowth:num("finGrowth")/100, match:num("match")/100,
+    mba:$("mba").value==="yes", mha:num("mha"), S0:num("savings") };
+  const R = careerPaths(o);
+  const targetToday = state.targetMode==="future" ? num("target")/Math.pow(1+infl, ret-age) : num("target");
+  const fiAge = path => { const r=path.rows.find(x=>x.wealth>=targetToday); return r? r.age : null; };
+  const keys=[["navy","A. Navy 20","--s1"],["fin","B. Finance","--s2"],["fed","C. Federal","--s3"]];
+
+  $("careerTiles").innerHTML = keys.map(([k,l])=>{ const P=R[k], fa=fiAge(P);
+    return tile(k==="navy"?"lead":"", `${l}: wealth at ${ret}`, big(P.final.wealth), `${big(P.final.bal)} invested + ${big(P.final.pv)} pension value · goal reached ${fa?`at ${fa}`:"after "+ret}`); }).join("") +
+    tile("", "Goal in today’s dollars", big(targetToday), `from the planner; real return ${pct(rReal*100,2)}`);
+
+  if (window.Chart){
+    const ds = keys.map(([k,l,c])=>({label:l, data:R[k].rows.map(r=>({x:r.age, y:r.wealth})), borderColor:css(c)}));
+    ds.push({label:"Goal", data:[{x:age,y:targetToday},{x:ret,y:targetToday}], borderColor:css("--target"), borderDash:[6,4], borderWidth:1.5});
+    if (!careerChart){ const opt=baseChartOpts("Today’s dollars", v=>big(v));
+      opt.scales.x.ticks.callback=v=>"Age "+v; opt.plugins.tooltip.callbacks.title = it=> it.length?("Age "+it[0].parsed.x):"";
+      opt.plugins.tooltip.filter = it => it.dataset.label!=="Goal";
+      opt.layout={padding:{right:8}};
+      careerChart = new Chart($("careerChart"), {type:"line", data:{datasets:ds}, options:opt});
+    } else { careerChart.data.datasets=ds; careerChart.update("none"); }
+  }
+
+  const ageMarks = [...new Set([age+5, 43, 50, 55, ret].filter(a=>a>age && a<=ret))].sort((a,b)=>a-b);
+  let h = `<thead><tr><th>Wealth (today’s $)</th>${ageMarks.map(a=>`<th>Age ${a}</th>`).join("")}<th>Pension from retirement</th><th>Goal reached</th></tr></thead><tbody>`;
+  for (const [k,l] of keys){ const P=R[k];
+    const pen = P.pens.length ? P.pens.map(x=>`${money(x.amt)}/yr from ${x.start}`).join("; ") : "none";
+    h += `<tr><td>${l}</td>${ageMarks.map(a=>{ const r=P.rows.find(x=>x.age===a); return `<td>${r?big(r.wealth):"–"}</td>`; }).join("")}<td>${pen}</td><td>${fiAge(P)||"after "+ret}</td></tr>`; }
+  $("careerTable").innerHTML = h+"</tbody>";
+
+  // pension as a bond
+  const nav = R.navy.pens[0];
+  if (nav){
+    const n = o.planTo - nav.start, d = annuityDuration(rP, n, 0);
+    const yields = [...new Set([0.5, 1.0, 2.0, +(rP*100).toFixed(2), 4.0])].sort((a,b)=>a-b);
+    let t = `<thead><tr><th>Real yield</th><th>Pension value at ${nav.start}</th><th>Change vs today</th></tr></thead><tbody>`;
+    const base = nav.amt*annuityPV(rP,n,0);
+    for (const y of yields){ const v=nav.amt*annuityPV(y/100,n,0), now=Math.abs(y-rP*100)<1e-6;
+      t += `<tr${now?' class="key-row"':""}><td>${y.toFixed(2)}%${now?' <span class="note">today</span>':""}</td><td>${big(v)}</td><td>${now?"–":(v>=base?"+":"−")+Math.abs((v/base-1)*100).toFixed(0)+"%"}</td></tr>`; }
+    $("pensionTable").innerHTML = t+"</tbody>";
+    $("pensionNote").innerHTML = `${money(nav.amt)} a year, adjusted for inflation, from age ${nav.start} to ${o.planTo}. Modified duration ${d.toFixed(1)} years: a 1-point fall in real yields raises its value about ${d.toFixed(0)}%.`;
+    const fin=R.fin.final, nv=R.navy.final, fed=R.fed.final;
+    const leader = [["the Navy path",nv.wealth],["private finance",fin.wealth],["the federal path",fed.wealth]].sort((a,b)=>b[1]-a[1]);
+    $("careerStory").innerHTML = `<p><b>Staying to 20 is worth a pension of ${money(nav.amt)} a year for life</b>, starting at ${nav.start}. Valued like a TIPS ladder at today’s ${pct(rP*100,2)} real yield, that stream is worth <b>${big(base)}</b> on the day you retire, more than most people that age have saved. It is also why low interest rates make military pensions more valuable and high rates make them look cheaper: the table shows the same pension repriced at other real yields.</p>
+      <p><b>With these inputs, ${leader[0][0]} ends with the most wealth at ${ret}</b> (${big(leader[0][1])}), then ${leader[1][0]} (${big(leader[1][1])}) and ${leader[2][0]} (${big(leader[2][1])}). Private finance wins only when pay grows fast for a long time; try a 3% growth rate or no MBA to see how sensitive it is. The federal path is steadier but leaves the military years’ pension behind unless they are bought back, which this model does at 3% of basic pay.</p>
+      <p><b>What the numbers leave out</b> matters as much: deployments and family time, the value of TRICARE for life in retirement, VA disability, and taxes, which favor the Navy because housing and food allowances are tax-free.</p>`;
+  }
+  const yos0=num("yos0");
+  $("giBox").innerHTML = `<p><b>The GI Bill as cash flow.</b> The Post-9/11 GI Bill pays full in-state tuition at public schools and, for 2026–27, up to $30,908 a year at private schools, with Yellow Ribbon covering more at participating schools. After separation it also pays a monthly housing allowance equal to an E-5’s BAH with dependents at the school’s ZIP code (${money(num("mha"))} a month in Washington, DC). That allowance is not paid while on active duty, so a month of benefit used in uniform is worth less in cash than a month used as a veteran. Path B above counts the housing allowance during a two-year MBA.</p><p class="note">The planner treats tuition as covered and does not add it to wealth. Entitlement is 36 months.</p>`;
 }
 
-function runExplore(){
-  const s=document.getElementById("exStart").value, e=document.getElementById("exEnd").value;
-  if(!s||!e) return;
-  let a=toT(s), b=toT(e); if (b<a) [a,b]=[b,a];
-  band={from:a,to:b};
-  renderExplore(measure(DATA,a,b,CFG.baselineYears));
-  if (usdChart) usdChart.update("none");
-}
-
-function showError(msg){
-  const box=document.getElementById("errorBox");
-  box.hidden=false;
-  box.innerHTML = `<section><div class="error"><p><b>The data file did not load.</b> ${msg}</p>
-  <p>To fix it, run <code>python fetch_data.py</code> in the repository folder and commit <code>data/fred.csv</code>, or run the “Update FRED data” workflow from the Actions tab on GitHub. When previewing on your own computer, serve the folder with <code>python -m http.server</code> and open <code>http://localhost:8000</code>; browsers block data files opened directly from disk.</p></div></section>`;
-  document.getElementById("heroClaim").textContent = "The data file did not load, so the numbers below are missing.";
-}
+/* ---------- load ---------- */
+function showError(msg){ const b=$("errorBox"); b.hidden=false;
+  b.innerHTML=`<section><div class="error"><p><b>The market data did not load.</b> ${msg}</p><p>Run the “Refresh market data” workflow from the Actions tab on GitHub, or run <code>python scripts/update_market.py</code>. To preview on your computer, run <code>python -m http.server</code> in this folder and open http://localhost:8000.</p></div></section>`;
+  $("heroClaim").textContent="The market data did not load, so the planner cannot run."; }
 
 async function init(){
-  if (CFG.author) document.getElementById("footer").textContent = `Term Premium Monitor, by ${CFG.author}. Built with public Federal Reserve data. Not investment advice.`;
-  let text;
-  try {
-    const r = await fetch("fred.csv", {cache:"no-cache"});
-    if(!r.ok) throw new Error(`Request returned status ${r.status}.`);
-    text = await r.text();
-    DATA = parseCSV(text);
-    if (!DATA.tp.length || !DATA.y.length || !DATA.usd.length) throw new Error("One of the series is empty.");
-  } catch(err){ showError(err.message); return; }
-
-  try {
-    const r = await fetch("data/meta.json", {cache:"no-cache"});
-    if (r.ok){ const meta = await r.json(); document.getElementById("retrieved").textContent = `the series on this page were last downloaded ${meta.retrieved_utc} UTC`; }
-  } catch(_){}
-
-  const last = DATA.tp[DATA.tp.length-1][0];
-  document.getElementById("status").textContent = `Term premium data through ${fmtDate(last)}.`;
-
-  if (window.Chart) buildCharts();
-  else document.getElementById("status").textContent += " Charts could not load because the charting library was blocked; the numbers below are still computed.";
-
-  const m = measure(DATA, toT(CFG.windowStart), toT(CFG.windowEnd), CFG.baselineYears);
-  if (m) renderDefault(m);
-
-  document.getElementById("exStart").value = CFG.windowStart;
-  document.getElementById("exEnd").value = CFG.windowEnd;
-  renderExplore(m);
-  document.getElementById("exGo").addEventListener("click", runExplore);
-  document.getElementById("exReset").addEventListener("click", ()=>{
-    document.getElementById("exStart").value=CFG.windowStart; document.getElementById("exEnd").value=CFG.windowEnd; runExplore();
-  });
+  try { const r = await fetch("data/market.json", {cache:"no-cache"}); if(!r.ok) throw new Error(`Request returned status ${r.status}.`); M = await r.json(); }
+  catch(e){ showError(e.message); return; }
+  $("status").textContent = `Market data through ${fmtDate(M.as_of)}, refreshed automatically after each weekday’s close.` + (M.seeded? " (Starting values entered by hand; history appears after the first automatic refresh.)":"") + (window.Chart?"":" Charts could not load because the charting library was blocked; the numbers are still computed.");
+  segWire("targetMode","targetMode",updatePlan); segWire("scenario","scenario",updatePlan); segWire("fanUnits","fanUnits",updatePlan);
+  $("planControls").addEventListener("input", updatePlan);
+  $("careerControls").addEventListener("input", updateCareer);
+  renderMarket(); updatePlan();
 }
 init();
 </script>

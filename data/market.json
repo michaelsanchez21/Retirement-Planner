@@ -1,0 +1,68 @@
+{
+ "updated_utc": "2026-12-03T18:30:00Z",
+ "as_of": "2026-12-02",
+ "seeded": true,
+ "source_note": "FRED, Federal Reserve Bank of St. Louis; CAPE from multpl.com when available",
+ "errors": [
+  "Seed values entered by hand on 2026-12-03; the first scheduled refresh replaces them and adds history."
+ ],
+ "market": {
+  "y10": 5.06,
+  "y2": null,
+  "tbill3m": 4.22,
+  "real10": 2.88,
+  "breakeven10": 2.16,
+  "spread_10y3m": 0.74,
+  "spread_10y3m_month_avg": 0.74,
+  "baa_spread": null,
+  "vix": 19.26,
+  "cpi_yoy": null,
+  "unrate": null,
+  "cape": 39.82,
+  "cape_as_of": "2026-11",
+  "sp500": {
+   "level": 7401.26
+  }
+ },
+ "outlook": {
+  "recession_prob_12m": 0.15823942220820347,
+  "curve": "positive"
+ },
+ "assumptions": {
+  "inflation": 2.16,
+  "stocks": {
+   "conservative": 6.3556504269211445,
+   "building_block": 9.04,
+   "cape_based": 4.67130085384229,
+   "historical": 10.0,
+   "vol": 17.630000000000003
+  },
+  "bonds": {
+   "expected": 5.06,
+   "vol": 4.8,
+   "yield_vol_bp": 80
+  },
+  "cash": {
+   "expected": 2.66,
+   "vol": 1.0,
+   "current_tbill": 4.22
+  },
+  "stock_bond_corr": 0.0,
+  "long_run_inputs": {
+   "erp_conservative": 3.0,
+   "erp_base": 4.0,
+   "cash_real": 0.5,
+   "stock_vol_longrun": 16.0,
+   "bond_duration": 6.0,
+   "hist_stock_nominal": 10.0
+  }
+ },
+ "history": {
+  "y10": [],
+  "real10": [],
+  "breakeven10": [],
+  "spread_10y3m": [],
+  "sp500": [],
+  "recession_prob": []
+ }
+}

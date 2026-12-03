@@ -1,6 +1,6 @@
 """Download the three FRED series the page uses and merge them into data/fred.csv.
 
-Run from the repository root:   python fetch_data.py
+Run from the repository root:   python scripts/fetch_term_premium.py
 No third-party packages needed. The GitHub Action in .github/workflows runs the
 same script on a schedule so the page stays current.
 
