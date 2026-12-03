@@ -1,0 +1,13 @@
+{
+  "retrieved_utc": "2026-12-03 18:40",
+  "last_observation": {
+    "THREEFYTP10": "2026-11-27",
+    "DGS10": "2026-12-01",
+    "DTWEXBGS": "2026-11-27"
+  },
+  "first_observation": {
+    "THREEFYTP10": "1990-01-02",
+    "DGS10": "1990-01-02",
+    "DTWEXBGS": "2006-01-02"
+  }
+}
