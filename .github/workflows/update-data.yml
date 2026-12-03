@@ -1,6 +1,6 @@
 name: Refresh market data
 
-# Keeps both pages current: the Financial Freedom Planner (data/market.json)
+# Keeps both pages current: the Retirement Planner (data/market.json)
 # and the Term Premium Monitor (data/fred.csv). Runs after the market close on
 # weekdays, and can be run by hand from the Actions tab ("Run workflow").
 on:

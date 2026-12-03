@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Daily data refresh for the Financial Freedom Planner.
+Daily data refresh for the Retirement Planner.
 
 Pulls public market data from FRED (no API key needed), turns it into
 capital-market assumptions (expected returns, volatility, inflation) and a
@@ -52,7 +52,7 @@ LONG_RUN = {
 
 
 def fetch(url, timeout=30):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (financial-freedom-planner data refresh)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (retirement-planner data refresh)"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode("utf-8", errors="replace")
 

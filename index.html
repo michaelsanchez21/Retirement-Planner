@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Financial Freedom Planner: how much to invest, priced off today's markets</title>
+<title>Retirement Planner: how much to invest, priced off today's markets</title>
 <meta name="description" content="A retirement planner whose return assumptions update every weekday from Treasury yields, TIPS, inflation expectations and stock valuations, with a Monte Carlo engine and a Navy career-path comparison.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
 :root{
   --paper:#F2F4F1; --ink:#17231E; --muted:#56675F; --rule:#CBD4CE; --field:#FFFFFF; --accent:#2C4F86; --focus:#B8891C;
   /* chart series: validated categorical slots 1-3 (blue, orange, aqua) */
-  --s1:#257de0; --s2:#f47230; --s3:#00b894; --fan:rgba(37,125,224,.16); --target:#17231E;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --fan:rgba(37,125,224,.16); --target:#17231E;
   --good:#2E6B4F; --warn:#8A2E1E;
   color-scheme: light; box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
@@ -20,13 +20,13 @@
 @media (prefers-color-scheme: dark){
   :root:where(:not([data-theme="light"])){
     --paper:#14201B; --ink:#E3EAE5; --muted:#9AAAA2; --rule:#2E3D36; --field:#1B2923; --accent:#93B3EA; --focus:#E0BC5A;
-    --s1:#338ced; --s2:#e76624; --s3:#00a888; --fan:rgba(51,140,237,.22); --target:#E3EAE5;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --fan:rgba(51,140,237,.22); --target:#E3EAE5;
     --good:#7DC9A2; --warn:#F0927E; color-scheme: dark;
   }
 }
 :root[data-theme="dark"]{
   --paper:#14201B; --ink:#E3EAE5; --muted:#9AAAA2; --rule:#2E3D36; --field:#1B2923; --accent:#93B3EA; --focus:#E0BC5A;
-  --s1:#338ced; --s2:#e76624; --s3:#00a888; --fan:rgba(51,140,237,.22); --target:#E3EAE5;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --fan:rgba(51,140,237,.22); --target:#E3EAE5;
   --good:#7DC9A2; --warn:#F0927E; color-scheme: dark;
 }
 *,*::before,*::after{box-sizing:inherit}
@@ -113,14 +113,14 @@ footer{padding:2rem 0 3rem; color:var(--muted); font-size:.88rem; border-top:1px
 <body>
 <div class="wrap">
   <header class="mast">
-    <span class="name">M.A. Sanchez · Financial Freedom Planner</span>
+    <span class="name">M.A. Sanchez · Retirement Planner</span>
     <nav aria-label="Sections">
       <a href="#plan">Plan</a><a href="#market">Markets today</a><a href="#career">Career paths</a><a href="#method">Method</a><a href="term-premium.html">Term Premium Monitor</a>
     </nav>
   </header>
 
   <div class="hero">
-    <h1 id="heroH1">How much do you need to invest to be financially free?</h1>
+    <h1 id="heroH1">How much do you need to invest to retire comfortably?</h1>
     <p class="claim" id="heroClaim">Loading today’s market data…</p>
     <p class="status" id="status"></p>
   </div>
@@ -211,19 +211,20 @@ footer{padding:2rem 0 3rem; color:var(--muted); font-size:.88rem; border-top:1px
   <!-- ===================== CAREER ===================== -->
   <section id="career" aria-labelledby="h-career">
     <h2 id="h-career">Career paths: a Navy 20-year retirement vs. leaving for finance or a federal job</h2>
-    <p class="lede">A worked case for a submarine officer (O-3, 1120 designator) at about 5½ years of service, stationed in Washington, DC. Pay comes from the 2026 DoD, OPM and BLS tables; everything is in today’s dollars and grows at the planner’s real return. Change any assumption.</p>
+    <p class="lede">A worked case for a submarine officer (O-3, 1120 designator) at 6 years of service, stationed in Washington, DC. Pay comes from the 2026 DoD, OPM and BLS tables; everything is in today’s dollars and grows at the planner’s real return. Change any assumption.</p>
 
     <div class="controls" id="careerControls">
-      <label>Years of service today<input type="number" id="yos0" min="0" max="19" step="0.5" value="5.5"></label>
+      <label>Years of service today<input type="number" id="yos0" min="0" max="19" step="0.5" value="6"></label>
       <label>Save this share of gross pay (%)<input type="number" id="sr" min="0" max="60" step="1" value="15"></label>
       <label>Housing allowance rate
         <select id="deps"><option value="without" selected>Without dependents</option><option value="with">With dependents</option></select></label>
       <label>Promoted to O-4 at year<input type="number" id="pO4" min="6" max="14" step="1" value="10"></label>
       <label>Promoted to O-5 at year<input type="number" id="pO5" min="12" max="20" step="1" value="16"></label>
+      <label>Promoted to O-6 at year (30-yr path)<input type="number" id="pO6" min="18" max="30" step="1" value="22"></label>
       <label>Nuclear bonus ($ per year)<input type="number" id="nukeBonus" min="0" max="75000" step="5000" value="60000"></label>
-      <label>Bonus paid through year of service<input type="number" id="nukeThru" min="0" max="26" step="1" value="12"></label>
-      <label>Leave the Navy at year (paths B, C)<input type="number" id="sepYOS" min="5" max="19" step="0.5" value="8"></label>
-      <label>Second-career salary after 20 yrs ($)<input type="number" id="civ2" min="0" step="5000" value="150000"></label>
+      <label>Bonus paid through year of service<input type="number" id="nukeThru" min="0" max="30" step="1" value="30"></label>
+      <label>Leave the Navy at year (paths C, D)<input type="number" id="sepYOS" min="5" max="19" step="0.5" value="11"></label>
+      <label>Second-career salary after retiring ($)<input type="number" id="civ2" min="0" step="5000" value="150000"></label>
       <label>Private finance starting pay ($)<input type="number" id="finStart" min="0" step="5000" value="175000"></label>
       <label>Private pay growth above inflation, first 10 yrs (%)<input type="number" id="finGrowth" min="0" max="15" step="0.5" value="5"></label>
       <label>Employer 401(k) match (%)<input type="number" id="match" min="0" max="10" step="0.5" value="4"></label>
@@ -236,8 +237,9 @@ footer{padding:2rem 0 3rem; color:var(--muted); font-size:.88rem; border-top:1px
     <div class="tiles" id="careerTiles"></div>
     <div class="chart-head"><div class="key" id="careerKey">
       <span><i style="background:var(--s1)"></i>A. Navy to 20, then second career</span>
-      <span><i style="background:var(--s2)"></i>B. Leave, MBA, private finance</span>
-      <span><i style="background:var(--s3)"></i>C. Leave, federal civilian (GS)</span>
+      <span><i style="background:var(--s2)"></i>B. Navy to 30, then second career</span>
+      <span><i style="background:var(--s3)"></i>C. Leave, MBA, private finance</span>
+      <span><i style="background:var(--s4)"></i>D. Leave, federal civilian (GS)</span>
     </div></div>
     <div class="canvas-box"><canvas id="careerChart" role="img" aria-label="Retirement wealth by age for three career paths, counting invested savings plus the present value of any pension"></canvas></div>
     <p class="src">Lines show invested savings plus the value today of any pension already earned, priced at the current 10-year TIPS real yield. All in today’s dollars.</p>
@@ -270,7 +272,7 @@ footer{padding:2rem 0 3rem; color:var(--muted); font-size:.88rem; border-top:1px
     </div>
   </section>
 
-  <footer id="footer">Financial Freedom Planner, by M.A. Sanchez. Built with public Federal Reserve, DoD, OPM, BLS and VA data. Educational only, not investment advice. Views are the author’s own and not those of the Department of the Navy or the Department of Defense.</footer>
+  <footer id="footer">Retirement Planner, by M.A. Sanchez. Built with public Federal Reserve, DoD, OPM, BLS and VA data. Educational only, not investment advice. Views are the author’s own and not those of the Department of the Navy or the Department of Defense.</footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
@@ -283,9 +285,10 @@ const PAY = {
   basic: {
     "O-3":[[0,5534.10],[2,6273.90],[3,6770.40],[4,7382.70],[6,7737.00],[8,8125.50],[10,8375.70],[12,8788.20],[14,9004.20]],
     "O-4":[[0,6294.60],[2,7286.40],[3,7773.60],[4,7881.00],[6,8332.20],[8,8816.40],[10,9420.00],[12,9888.30],[14,10214.40],[16,10401.60],[18,10509.90]],
-    "O-5":[[0,7295.40],[2,8218.20],[3,8787.00],[4,8894.10],[6,9249.60],[8,9461.40],[10,9928.50],[12,10271.70],[14,10715.10],[16,11391.30],[18,11713.80],[20,12032.70],[22,12394.80]]
+    "O-5":[[0,7295.40],[2,8218.20],[3,8787.00],[4,8894.10],[6,9249.60],[8,9461.40],[10,9928.50],[12,10271.70],[14,10715.10],[16,11391.30],[18,11713.80],[20,12032.70],[22,12394.80]],
+    "O-6":[[0,8751.30],[2,9613.80],[3,10245.00],[6,10284.30],[8,10725.00],[10,10783.50],[14,11396.40],[16,12479.70],[18,13115.40],[20,13751.10],[22,14112.90],[24,14479.20],[26,15188.70],[30,15408.30]]
   },
-  bah: { with:{"O-3":4020,"O-4":4410,"O-5":4692}, without:{"O-3":3531,"O-4":3855,"O-5":3909} }, // 2026 Washington, DC MHA
+  bah: { with:{"O-3":4020,"O-4":4410,"O-5":4692,"O-6":4731}, without:{"O-3":3531,"O-4":3855,"O-5":3909,"O-6":3999} }, // 2026 Washington, DC MHA
   bas: 328.48,
   // 2026 DC locality: years spent in grade, step 1 pay, step 10 pay (GS-15 capped at $197,200)
   gs: [ {years:3, pay:121785, max:158322, name:"GS-13"}, {years:5, pay:143913, max:187093, name:"GS-14"}, {years:99, pay:169279, max:197200, name:"GS-15"} ],
@@ -297,7 +300,7 @@ function basicPay(grade, yos){
   for (const [k,v] of tab) if (k===0 || yos > k) r = v;
   return r;
 }
-function gradeAt(yos, pO4, pO5){ return yos >= pO5 ? "O-5" : (yos >= pO4 ? "O-4" : "O-3"); }
+function gradeAt(yos, pO4, pO5, pO6){ return yos >= (pO6||99) ? "O-6" : yos >= pO5 ? "O-5" : (yos >= pO4 ? "O-4" : "O-3"); }
 
 /* ===================== capital-market assumptions ===================== */
 function stockReturn(A, scenario, custom){
@@ -377,7 +380,7 @@ function careerPaths(o){
   // o: age0, yos0, retAge, planTo, r (real return, decimal), rPension (real discount), sr, deps, pO4, pO5,
   //    bonus, bonusThru, sepYOS, civ2, finStart, finGrowth, match, mba, mha, S0
   const N = Math.max(1, Math.round(o.retAge - o.age0));
-  const navyYear = (yos)=>{ const g=gradeAt(yos,o.pO4,o.pO5), basic=basicPay(g,yos)*12;
+  const navyYear = (yos)=>{ const g=gradeAt(yos,o.pO4,o.pO5,o.pO6), basic=basicPay(g,yos)*12;
     const bah=PAY.bah[o.deps][g]*12, bas=PAY.bas*12, bonus=(yos < o.bonusThru ? o.bonus : 0);
     return {basic, gross: basic+bah+bas+bonus}; };
   const grow = (bal, contrib)=> bal*(1+o.r) + contrib*(1+o.r/2);
@@ -387,17 +390,18 @@ function careerPaths(o){
     const rows=[];
     for (let t=0;t<N;t++){
       const age=o.age0+t, yos=o.yos0+t; let income=0, contrib=0, note="";
-      const inNavy = kind==="navy" ? yos < 20 : yos < o.sepYOS;
+      const isNavy = kind.startsWith("navy"), navyYrs = kind==="navy30" ? 30 : 20;
+      const inNavy = isNavy ? yos < navyYrs : yos < o.sepYOS;
       if (inNavy){
         const n=navyYear(yos); basics.push(n.basic); income=n.gross;
-        contrib = o.sr*n.gross + 0.05*n.basic; note=gradeAt(yos,o.pO4,o.pO5);
-      } else if (kind==="navy"){
-        if (!pension){ const h=basics.slice(-3); pension = 0.02*20*(h.reduce((a,b)=>a+b,0)/h.length); pensionStart=age; }
+        contrib = o.sr*n.gross + (yos < 26 ? 0.05*n.basic : 0); note=gradeAt(yos,o.pO4,o.pO5,o.pO6);
+      } else if (isNavy){
+        if (!pension){ const h=basics.slice(-3); pension = 0.02*navyYrs*(h.reduce((a,b)=>a+b,0)/h.length); pensionStart=age; }
         const k = age - pensionStart, sal = o.civ2*Math.pow(1.01,k);
-        income = sal + pension; contrib = o.sr*income + o.match*sal; note="Retired O-5 + civilian job";
+        income = sal + pension; contrib = o.sr*income + o.match*sal; note="Retired + civilian job";
       } else {
         if (!sepDone){ sepDone=true; milYears=Math.min(yos, 20);
-          if (kind==="fed"){ let paid=0; for (let y=0.5; y<milYears; y+=1) paid += basicPay(gradeAt(y,o.pO4,o.pO5), y)*12;
+          if (kind==="fed"){ let paid=0; for (let y=0.5; y<milYears; y+=1) paid += basicPay(gradeAt(y,o.pO4,o.pO5,o.pO6), y)*12;
             bal -= 0.03*paid; } }   // military service buy-back deposit: 3% of all basic pay earned
         const k = yos - o.sepYOS;   // years since leaving
         if (kind==="fin"){
@@ -418,7 +422,7 @@ function careerPaths(o){
     }
     // pensions payable from retirement
     let pens = [];
-    if (kind==="navy" && pension) pens.push({amt:pension, start:pensionStart});
+    if (kind.startsWith("navy") && pension) pens.push({amt:pension, start:pensionStart});
     if (kind==="fed" && civYears>0){
       const tot = civYears + milYears, h=civPays.slice(-3), high3=h.reduce((a,b)=>a+b,0)/h.length;
       const startAge = Math.max(62, o.retAge), mult = (o.retAge>=62 && tot>=20) ? 0.011 : 0.01;  // 1.1% needs age 62+ at separation
@@ -430,13 +434,13 @@ function careerPaths(o){
     // FERS accrues year by year, so count the share of the final annuity earned so far.
     const fedTot = pens.length && kind==="fed" ? pens[0].years : 0;
     rows.forEach(r=>{
-      if (kind==="navy") r.pv = (pension && r.age >= pensionStart) ? pvAt(r.age) : 0;
+      if (kind.startsWith("navy")) r.pv = (pension && r.age >= pensionStart) ? pvAt(r.age) : 0;
       else if (kind==="fed") r.pv = fedTot ? pvAt(r.age) * Math.min(1, r.accrued/fedTot) : 0;
       else r.pv = 0;
       r.wealth = r.bal + r.pv; });
     return { kind, rows, pens, final: rows[rows.length-1], pvAt };
   }
-  return { navy: run("navy"), fin: run("fin"), fed: run("fed"), N };
+  return { navy: run("navy20"), navy30: run("navy30"), fin: run("fin"), fed: run("fed"), N };
 }
 //@@ENGINE_END
 
@@ -602,13 +606,13 @@ function updateCareer(){
   const p = portfolio(w, A, state.scenario, num("customStock"), num("fee"));
   const infl=A.inflation/100, rReal=(1+p.g)/(1+infl)-1, rP=M.market.real10/100;
   const o = { age0:age, yos0:num("yos0"), retAge:ret, planTo:num("planTo"), r:rReal, rPension:rP, sr:num("sr")/100,
-    deps:$("deps").value, pO4:num("pO4"), pO5:num("pO5"), bonus:num("nukeBonus"), bonusThru:num("nukeThru"),
+    deps:$("deps").value, pO4:num("pO4"), pO5:num("pO5"), pO6:num("pO6"), bonus:num("nukeBonus"), bonusThru:num("nukeThru"),
     sepYOS:num("sepYOS"), civ2:num("civ2"), finStart:num("finStart"), finGrowth:num("finGrowth")/100, match:num("match")/100,
     mba:$("mba").value==="yes", mha:num("mha"), S0:num("savings") };
   const R = careerPaths(o);
   const targetToday = state.targetMode==="future" ? num("target")/Math.pow(1+infl, ret-age) : num("target");
   const fiAge = path => { const r=path.rows.find(x=>x.wealth>=targetToday); return r? r.age : null; };
-  const keys=[["navy","A. Navy 20","--s1"],["fin","B. Finance","--s2"],["fed","C. Federal","--s3"]];
+  const keys=[["navy","A. Navy 20","--s1"],["navy30","B. Navy 30","--s2"],["fin","C. Finance","--s3"],["fed","D. Federal","--s4"]];
 
   $("careerTiles").innerHTML = keys.map(([k,l])=>{ const P=R[k], fa=fiAge(P);
     return tile(k==="navy"?"lead":"", `${l}: wealth at ${ret}`, big(P.final.wealth), `${big(P.final.bal)} invested + ${big(P.final.pv)} pension value · goal reached ${fa?`at ${fa}`:"after "+ret}`); }).join("") +
@@ -643,10 +647,11 @@ function updateCareer(){
       t += `<tr${now?' class="key-row"':""}><td>${y.toFixed(2)}%${now?' <span class="note">today</span>':""}</td><td>${big(v)}</td><td>${now?"–":(v>=base?"+":"−")+Math.abs((v/base-1)*100).toFixed(0)+"%"}</td></tr>`; }
     $("pensionTable").innerHTML = t+"</tbody>";
     $("pensionNote").innerHTML = `${money(nav.amt)} a year, adjusted for inflation, from age ${nav.start} to ${o.planTo}. Modified duration ${d.toFixed(1)} years: a 1-point fall in real yields raises its value about ${d.toFixed(0)}%.`;
-    const fin=R.fin.final, nv=R.navy.final, fed=R.fed.final;
-    const leader = [["the Navy path",nv.wealth],["private finance",fin.wealth],["the federal path",fed.wealth]].sort((a,b)=>b[1]-a[1]);
+    const n30 = R.navy30.pens[0], v30 = n30 ? n30.amt*annuityPV(rP, o.planTo-n30.start, 0) : 0;
+    const ranked = [["Navy to 20",R.navy.final.wealth],["Navy to 30",R.navy30.final.wealth],["leaving for private finance",R.fin.final.wealth],["leaving for a federal job",R.fed.final.wealth]].sort((a,b)=>b[1]-a[1]);
     $("careerStory").innerHTML = `<p><b>Staying to 20 is worth a pension of ${money(nav.amt)} a year for life</b>, starting at ${nav.start}. Valued like a TIPS ladder at today’s ${pct(rP*100,2)} real yield, that stream is worth <b>${big(base)}</b> on the day you retire, more than most people that age have saved. It is also why low interest rates make military pensions more valuable and high rates make them look cheaper: the table shows the same pension repriced at other real yields.</p>
-      <p><b>With these inputs, ${leader[0][0]} ends with the most wealth at ${ret}</b> (${big(leader[0][1])}), then ${leader[1][0]} (${big(leader[1][1])}) and ${leader[2][0]} (${big(leader[2][1])}). Private finance wins only when pay grows fast for a long time; try a 3% growth rate or no MBA to see how sensitive it is. The federal path is steadier but leaves the military years’ pension behind unless they are bought back, which this model does at 3% of basic pay.</p>
+      ${n30?`<p><b>Staying to 30 raises the pension to ${money(n30.amt)} a year</b> (60% of the high-36 instead of 40%, on O-6 pay), starting at ${n30.start} and worth ${big(v30)} that day. The cost is ten more years in uniform and a shorter second career; the matching TSP contributions also stop after year 26.</p>`:""}
+      <p><b>With these inputs, ${ranked[0][0]} ends with the most wealth at ${ret}</b> (${big(ranked[0][1])}), then ${ranked.slice(1).map(x=>`${x[0]} (${big(x[1])})`).join(", ")}. Private finance wins only when pay grows fast for a long time; try a 3% growth rate or no MBA to see how sensitive it is. The federal path is steadier but leaves the military years’ pension behind unless they are bought back, which this model does at 3% of basic pay.</p>
       <p><b>What the numbers leave out</b> matters as much: deployments and family time, the value of TRICARE for life in retirement, VA disability, and taxes, which favor the Navy because housing and food allowances are tax-free.</p>`;
   }
   const yos0=num("yos0");
