@@ -1,18 +1,18 @@
 {
- "updated_utc": "2026-12-04T23:15:44Z",
- "as_of": "2026-12-03",
+ "updated_utc": "2026-12-07T23:23:55Z",
+ "as_of": "2026-12-04",
  "source_note": "FRED, Federal Reserve Bank of St. Louis; CAPE from multpl.com when available",
  "errors": [],
  "market": {
-  "y10": 5.08,
-  "y2": 4.86,
-  "tbill3m": 4.22,
-  "real10": 2.95,
-  "breakeven10": 2.11,
-  "spread_10y3m": 0.67,
-  "spread_10y3m_month_avg": 0.7225,
+  "y10": 5.01,
+  "y2": 4.79,
+  "tbill3m": 4.23,
+  "real10": 2.9,
+  "breakeven10": 2.12,
+  "spread_10y3m": 0.64,
+  "spread_10y3m_month_avg": 0.706,
   "baa_spread": 1.52,
-  "vix": 18.46,
+  "vix": 21.67,
   "cpi_yoy": 4.080556369412025,
   "unrate": 4.0,
   "cape": 39.82,
@@ -27,27 +27,27 @@
   }
  },
  "outlook": {
-  "recession_prob_12m": 0.16093008864908748,
+  "recession_prob_12m": 0.1634941957897732,
   "curve": "positive"
  },
  "assumptions": {
-  "inflation": 2.11,
+  "inflation": 2.12,
   "stocks": {
-   "conservative": 6.340650426921146,
-   "building_block": 9.06,
-   "cape_based": 4.62130085384229,
+   "conservative": 6.325650426921145,
+   "building_block": 9.02,
+   "cape_based": 4.631300853842291,
    "historical": 10.0,
-   "vol": 17.23
+   "vol": 18.835
   },
   "bonds": {
-   "expected": 5.08,
-   "vol": 4.402328069360448,
-   "yield_vol_bp": 73.3721344893408
+   "expected": 5.01,
+   "vol": 4.424564533910771,
+   "yield_vol_bp": 73.74274223184618
   },
   "cash": {
-   "expected": 2.61,
+   "expected": 2.62,
    "vol": 1.0,
-   "current_tbill": 4.22
+   "current_tbill": 4.23
   },
   "stock_bond_corr": 0.0,
   "long_run_inputs": {
@@ -682,8 +682,8 @@
     4.94
    ],
    [
-    "2026-12-03",
-    5.08
+    "2026-12-04",
+    5.01
    ]
   ],
   "real10": [
@@ -1308,15 +1308,11 @@
     2.79
    ],
    [
-    "2026-12-03",
-    2.95
+    "2026-12-04",
+    2.9
    ]
   ],
   "breakeven10": [
-   [
-    "2023-12-15",
-    2.22
-   ],
    [
     "2023-12-22",
     2.19
@@ -1936,13 +1932,13 @@
    [
     "2026-12-04",
     2.11
+   ],
+   [
+    "2026-12-07",
+    2.12
    ]
   ],
   "spread_10y3m": [
-   [
-    "2023-12-15",
-    -1.53
-   ],
    [
     "2023-12-22",
     -1.54
@@ -2562,6 +2558,10 @@
    [
     "2026-12-04",
     0.67
+   ],
+   [
+    "2026-12-07",
+    0.64
    ]
   ],
   "sp500": [
@@ -3668,8 +3668,8 @@
     0.17893535185512582
    ],
    [
-    "2026-12-04",
-    0.169180176518806
+    "2026-12-07",
+    0.17401430588388095
    ]
   ]
  }
