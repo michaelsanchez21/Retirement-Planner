@@ -1,51 +1,51 @@
 {
- "updated_utc": "2026-12-08T23:19:51Z",
- "as_of": "2026-12-07",
+ "updated_utc": "2026-12-09T23:29:17Z",
+ "as_of": "2026-12-08",
  "source_note": "FRED, Federal Reserve Bank of St. Louis; CAPE from multpl.com when available",
  "errors": [],
  "market": {
   "y10": 5.01,
-  "y2": 4.79,
+  "y2": 4.83,
   "tbill3m": 4.26,
-  "real10": 2.89,
-  "breakeven10": 2.13,
-  "spread_10y3m": 0.64,
-  "spread_10y3m_month_avg": 0.6950000000000001,
-  "baa_spread": 1.56,
-  "vix": 23.26,
+  "real10": 2.88,
+  "breakeven10": 2.11,
+  "spread_10y3m": 0.54,
+  "spread_10y3m_month_avg": 0.6728571428571428,
+  "baa_spread": 1.55,
+  "vix": 21.83,
   "cpi_yoy": 4.080556369412025,
   "unrate": 4.0,
   "cape": 39.82,
   "cape_as_of": "2026-11",
   "sp500": {
-   "level": 7222.54,
-   "return_1y_pct": 5.329059430198102,
-   "realized_vol_1y_pct": 15.112328424275596,
-   "realized_vol_full_pct": 18.337886597181996,
+   "level": 7257.08,
+   "return_1y_pct": 5.628202142524463,
+   "realized_vol_1y_pct": 15.118245623753875,
+   "realized_vol_full_pct": 18.341162759615784,
    "max_drawdown_pct": -33.924959024260595,
    "years_of_data": 10.0
   }
  },
  "outlook": {
-  "recession_prob_12m": 0.16521825967696485,
+  "recession_prob_12m": 0.16872432330086767,
   "curve": "positive"
  },
  "assumptions": {
-  "inflation": 2.13,
+  "inflation": 2.11,
   "stocks": {
-   "conservative": 6.330650426921145,
-   "building_block": 9.02,
-   "cape_based": 4.64130085384229,
+   "conservative": 6.3056504269211455,
+   "building_block": 8.99,
+   "cape_based": 4.62130085384229,
    "historical": 10.0,
-   "vol": 19.630000000000003
+   "vol": 18.915
   },
   "bonds": {
    "expected": 5.01,
-   "vol": 4.419976924819434,
-   "yield_vol_bp": 73.66628208032388
+   "vol": 4.41124748596926,
+   "yield_vol_bp": 73.520791432821
   },
   "cash": {
-   "expected": 2.63,
+   "expected": 2.61,
    "vol": 1.0,
    "current_tbill": 4.26
   },
@@ -682,7 +682,7 @@
     5.01
    ],
    [
-    "2026-12-07",
+    "2026-12-08",
     5.01
    ]
   ],
@@ -1308,8 +1308,8 @@
     2.9
    ],
    [
-    "2026-12-07",
-    2.89
+    "2026-12-08",
+    2.88
    ]
   ],
   "breakeven10": [
@@ -1934,8 +1934,8 @@
     2.11
    ],
    [
-    "2026-12-08",
-    2.13
+    "2026-12-09",
+    2.11
    ]
   ],
   "spread_10y3m": [
@@ -2560,8 +2560,8 @@
     0.67
    ],
    [
-    "2026-12-08",
-    0.64
+    "2026-12-09",
+    0.54
    ]
   ],
   "sp500": [
@@ -3186,8 +3186,8 @@
     7297.07
    ],
    [
-    "2026-12-07",
-    7222.54
+    "2026-12-08",
+    7257.08
    ]
   ],
   "recession_prob": [
@@ -3668,8 +3668,8 @@
     0.17893535185512582
    ],
    [
-    "2026-12-08",
-    0.17401430588388095
+    "2026-12-09",
+    0.19075430796667003
    ]
   ]
  }
