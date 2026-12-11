@@ -1,25 +1,36 @@
-# Retirement Planner + Term Premium Monitor
+# Retirement Planner — priced off today's markets
 
-A small site by M.A. Sanchez with two live pages, both refreshed automatically from public Federal Reserve data.
+**Live site:** https://michaelsanchez21.github.io/Retirement-Planner/
+**Author:** M.A. Sanchez
 
-- **`index.html` — Retirement Planner.** How much a young investor needs to invest to reach a goal (for example $2,000,000 by 65). Return assumptions are rebuilt every weekday from Treasury yields, TIPS real yields, breakeven inflation, the Shiller CAPE and the VIX. A 2,000-path Monte Carlo shows the range of outcomes and solves for the monthly amount needed at a chosen confidence level. A career section compares a Navy 20-year retirement (Blended Retirement System) with leaving for private finance or a federal civilian job, and values the pension as an inflation-linked bond priced off the TIPS yield.
-- **`term-premium.html` — Term Premium Monitor.** A 10-year Treasury's duration and the Kim-Wright term premium since 1990, and what the April 2025 term-premium jump did to the dollar.
+One question runs through the site: *given what markets are pricing today, how much does a young professional need to invest, and how do career, school and city choices change the answer?* Every number that depends on markets is rebuilt from public data each weekday by a GitHub Actions job, so the page stays current without manual edits.
+
+## What it does
+
+| Section | Question | Quant-finance concepts |
+|---|---|---|
+| Your plan | How much to invest each month to reach a goal (default $2M by 65)? | Capital-market assumptions from TIPS real yields, breakeven inflation and CAPE; portfolio mean/variance; 2,000-path log-normal Monte Carlo; exact solve for the contribution at a chosen confidence level |
+| Markets today | What do rates, valuations and options say about the next 12 months? | Yield-curve recession probit (NY Fed), credit spreads, Sahm rule, CPI momentum, implied vs realized volatility, Black-Scholes N(−d2) odds of a 10% S&P drawdown, equity premium over bonds |
+| Career paths | Navy to 20 or 30 vs leaving for finance or a federal job | Blended Retirement System pension valued as an inflation-linked annuity at the TIPS yield; modified duration and rate sensitivity of the pension |
+| Where to retire | Savings needed for a comfortable retirement in Miami, DC, NYC, Chicago, LA | BEA regional price parities, BLS retiree spending; 4% rule vs market-implied TIPS-ladder withdrawal rate |
+| Grad school | Do an MBA, JD or MD pay off vs working or staying in? | Net present value, internal rate of return and payback age of each degree's incremental cash flows; GI Bill and Yellow Ribbon coverage |
+| Term Premium Monitor (`term-premium.html`) | How much extra do investors demand to hold a 10-year Treasury? | Kim-Wright term premium, duration, dollar reaction to term-premium shocks |
+
+## Data (all public)
+
+FRED (Treasury yields, TIPS, breakevens, 10y–3m spread, Baa spread, VIX, S&P 500, CPI, unemployment, regional price parities, consumer expenditures), U.S. Treasury daily par yield curves and Cboe VIX history as backups when FRED is unreachable, multpl.com for CAPE, plus published pay tables (DFAS, OPM), VA GI Bill rates, NALP, AAMC, MBA employment reports. Sources are cited on the page under *Method*.
 
 ## How it stays current
 
-`.github/workflows/update-data.yml` runs after the close every weekday (and on demand from the Actions tab → "Refresh market data" → Run workflow). It runs:
+`.github/workflows/update-data.yml` runs every weekday after the close and again the next morning (and on demand: Actions → *Refresh market data* → Run workflow):
 
-- `scripts/update_market.py` → `data/market.json` (planner)
-- `scripts/fetch_term_premium.py` → `data/fred.csv` and `data/meta.json` (term premium page)
+- `scripts/update_market.py` → `data/market.json` (planner, signals, city costs). Retries each source, falls back to Treasury/Cboe, and keeps the last good reading for anything that fails.
+- `scripts/fetch_term_premium.py` → `data/fred.csv`, `data/meta.json`.
 
-Both scripts use only the Python standard library and FRED's public CSV downloads, so no API key or packages are needed.
+Both scripts use only the Python standard library. No API keys.
 
-## Put it online (GitHub Pages)
+## Run locally
 
-Settings → Pages → Source: "Deploy from a branch", branch `main`, folder `/ (root)`. Settings → Actions → General → Workflow permissions: "Read and write permissions" so the workflow can commit fresh data.
-
-## Preview locally
-
-`python -m http.server` in this folder, then open http://localhost:8000.
+`python scripts/update_market.py` to refresh data, then `python -m http.server` and open http://localhost:8000.
 
 Educational only, not investment advice. Views are the author's own and not those of the Department of the Navy or the Department of Defense.

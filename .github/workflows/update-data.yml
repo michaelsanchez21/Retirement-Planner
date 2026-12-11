@@ -6,7 +6,8 @@ name: Refresh market data
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 22 * * 1-5"
+    - cron: "17 22 * * 1-5"   # after the close
+    - cron: "47 13 * * 1-5"   # morning retry in case the evening run could not reach the data
 
 permissions:
   contents: write

@@ -17,6 +17,7 @@ import os
 import re
 import statistics
 import sys
+import time
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
@@ -62,15 +63,93 @@ LONG_RUN = {
 }
 
 
-def fetch(url, timeout=30):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (retirement-planner data refresh)"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", errors="replace")
+def fetch(url, timeout=30, tries=3):
+    """GET with retries and backoff; FRED sometimes times out from cloud runners."""
+    last_err = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (retirement-planner data refresh)"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read().decode("utf-8", errors="replace")
+        except Exception as e:  # noqa: BLE001
+            last_err = e
+            time.sleep(3 * (i + 1))
+    raise last_err
+
+
+# ---------- fallback sources used only when FRED is unreachable ----------
+TREASURY_CSV = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+                "daily-treasury-rates.csv/{y}/all?type={kind}&field_tdr_date_value={y}&page&_format=csv")
+CBOE_VIX = "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
+_cache = {}
+
+
+def _iso(d):
+    m, dd, y = d.split("/")
+    return f"{y}-{int(m):02d}-{int(dd):02d}"
+
+
+def treasury_curve(kind, years):
+    """Daily par yields from Treasury: {column: [(iso_date, value), ...]} oldest first."""
+    key = (kind, years)
+    if key in _cache:
+        return _cache[key]
+    cols = {}
+    this_year = date.today().year
+    for y in range(this_year - years, this_year + 1):
+        try:
+            text = fetch(TREASURY_CSV.format(y=y, kind=kind), timeout=30, tries=2)
+        except Exception as e:  # noqa: BLE001
+            print("Treasury fetch failed", kind, y, e, file=sys.stderr)
+            continue
+        rd = csv.DictReader(io.StringIO(text))
+        for row in rd:
+            d = row.get("Date")
+            if not d:
+                continue
+            for c, v in row.items():
+                if c == "Date" or not v:
+                    continue
+                try:
+                    cols.setdefault(c.strip().upper(), []).append((_iso(d), float(v)))
+                except ValueError:
+                    pass
+    for c in cols:
+        cols[c].sort()
+    _cache[key] = cols
+    return cols
+
+
+def fallback_series(sid):
+    """Rebuild a FRED series from Treasury or Cboe data."""
+    if sid in ("DGS10", "DGS2", "DTB3", "T10Y3M", "T10YIE"):
+        nom = treasury_curve("daily_treasury_yield_curve", 10)
+        col = {"DGS10": "10 YR", "DGS2": "2 YR", "DTB3": "3 MO"}
+        if sid in col:
+            return nom.get(col[sid], [])
+        ten = dict(nom.get("10 YR", []))
+        if sid == "T10Y3M":
+            three = dict(nom.get("3 MO", []))
+            return sorted((d, round(ten[d] - three[d], 2)) for d in ten if d in three)
+        real = dict(treasury_curve("daily_treasury_real_yield_curve", 4).get("10 YR", []))
+        return sorted((d, round(ten[d] - real[d], 2)) for d in ten if d in real)
+    if sid == "DFII10":
+        return treasury_curve("daily_treasury_real_yield_curve", 4).get("10 YR", [])
+    if sid == "VIXCLS":
+        rows = []
+        for row in csv.DictReader(io.StringIO(fetch(CBOE_VIX, timeout=30, tries=2))):
+            try:
+                rows.append((_iso(row["DATE"]), float(row["CLOSE"])))
+            except (KeyError, ValueError):
+                pass
+        cutoff = (date.today() - timedelta(days=365 * 11)).isoformat()
+        return sorted(r for r in rows if r[0] >= cutoff)
+    return []
 
 
 def fred_series(sid, years=11):
     start = (date.today() - timedelta(days=365 * years)).isoformat()
-    text = fetch(FRED_CSV.format(sid=sid, start=start))
+    text = fetch(FRED_CSV.format(sid=sid, start=start), timeout=25, tries=2)
     rows = []
     for row in csv.reader(io.StringIO(text)):
         if len(row) < 2 or row[0].lower() in ("date", "observation_date"):
@@ -132,12 +211,23 @@ def main():
             prev = json.load(f)
 
     data, errors = {}, []
+    sources = {}
     for sid in SERIES:
         try:
             data[sid] = fred_series(sid)
+            sources[sid] = "FRED"
         except Exception as e:  # noqa: BLE001
-            errors.append(f"{sid}: {e}")
             print("FRED fetch failed", sid, e, file=sys.stderr)
+            try:
+                rows = fallback_series(sid)
+                if rows:
+                    data[sid] = rows
+                    sources[sid] = "Treasury" if sid != "VIXCLS" else "Cboe"
+                    print("  used fallback for", sid, file=sys.stderr)
+                else:
+                    errors.append(f"{sid}: {e}")
+            except Exception as e2:  # noqa: BLE001
+                errors.append(f"{sid}: {e}; fallback: {e2}")
 
     needed = ["DGS10", "DFII10", "T10YIE", "T10Y3M", "DTB3"]
     if any(k not in data for k in needed):
@@ -180,12 +270,26 @@ def main():
             "years_of_data": round(len(px) / 252, 1),
         }
 
+    # --- CAPE: published value when reachable; otherwise a nowcast that moves the last
+    # published value with the S&P 500 (the 10-year earnings average changes slowly) ---
+    anchor = prev.get("cape_anchor") or {"value": 39.82, "date": "2026-11-30"}
+    sp_rows = data.get("SP500", [])
+    def sp_on(d):
+        vals = [v for dd, v in sp_rows if dd <= d]
+        return vals[-1] if vals else None
     cape_live = try_cape()
+    cape_method = "published"
     if cape_live:
         cape, cape_as_of = cape_live, date.today().isoformat()
-    else:  # keep the last known value and say how old it is
+        if sp_rows:
+            anchor = {"value": cape_live, "date": sp_rows[-1][0]}
+    elif sp_rows and sp_on(anchor["date"]):
+        cape = anchor["value"] * sp_rows[-1][1] / sp_on(anchor["date"])
+        cape_as_of, cape_method = sp_rows[-1][0], "nowcast"
+    else:
         cape = prev.get("market", {}).get("cape")
         cape_as_of = prev.get("market", {}).get("cape_as_of")
+        cape_method = prev.get("market", {}).get("cape_method", "published")
 
     # --- Capital-market assumptions (long-horizon, annual, geometric, nominal %) ---
     L = LONG_RUN
@@ -205,21 +309,32 @@ def main():
     bond_vol = L["bond_duration"] * yield_vol_bp / 100
     cash_ret = infl + L["cash_real"]
 
+    signals = build_signals(data, spread_avg, rec_prob, vix, tbill, be10, real10)
+    have = {x["key"] for x in signals}   # keep yesterday's reading for any signal whose data failed today
+    for old in prev.get("outlook", {}).get("signals", []):
+        if old["key"] not in have:
+            signals.append(dict(old, stale=True))
+    order = ["curve", "credit", "sahm", "inflation", "vol", "tail", "real"]
+    signals.sort(key=lambda x: order.index(x["key"]) if x["key"] in order else 99)
+
     out = {
+        "cape_anchor": anchor,
+        "sources": sources,
         "updated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "as_of": data["DGS10"][-1][0],
-        "source_note": "FRED, Federal Reserve Bank of St. Louis; CAPE from multpl.com when available",
+        "source_note": "FRED (Federal Reserve Bank of St. Louis); Treasury and Cboe as backups; CAPE from multpl.com when reachable, otherwise moved with the S&P 500",
         "errors": errors,
         "market": {
             "y10": y10, "y2": y2, "tbill3m": tbill, "real10": real10,
             "breakeven10": be10, "spread_10y3m": last(spread_rows),
             "spread_10y3m_month_avg": spread_avg, "baa_spread": baa,
-            "vix": vix, "cpi_yoy": cpi_yoy, "unrate": unrate, "cape": cape, "cape_as_of": cape_as_of,
+            "vix": vix, "cpi_yoy": cpi_yoy, "unrate": unrate, "cape": cape, "cape_as_of": cape_as_of, "cape_method": cape_method,
             "sp500": sp_stats,
         },
         "outlook": {
             "recession_prob_12m": rec_prob,
             "curve": "inverted" if spread_avg < 0 else ("flat" if spread_avg < 0.5 else "positive"),
+            "signals": signals,
         },
         "assumptions": {
             "inflation": infl,
@@ -264,11 +379,80 @@ def main():
         if "retiree_spend" in prev:
             out["retiree_spend"] = prev["retiree_spend"]
 
+    for k, v in out["history"].items():   # don't blank a chart because one source failed today
+        if not v and prev.get("history", {}).get(k):
+            out["history"][k] = prev["history"][k]
+    if not out["market"]["sp500"] and prev.get("market", {}).get("sp500"):
+        out["market"]["sp500"] = prev["market"]["sp500"]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         json.dump(out, f, indent=1)
     print(f"wrote {OUT}: 10y {y10:.2f}%, real {real10:.2f}%, BE {be10:.2f}%, "
           f"rec prob {rec_prob:.1%}, stocks(cons) {stock_conservative:.2f}%")
+
+
+def build_signals(data, spread_avg, rec_prob, vix, tbill, be10, real10):
+    """Six market signals for the next 12 months. status: ok / watch / warn."""
+    sig = []
+    st = lambda v, watch, warn: "warn" if v >= warn else ("watch" if v >= watch else "ok")  # noqa: E731
+
+    sig.append({"key": "curve", "label": "Yield curve (10-yr minus 3-month)",
+                "value": round(spread_avg, 2), "unit": "pp",
+                "status": "warn" if spread_avg < 0 else ("watch" if spread_avg < 0.5 else "ok"),
+                "detail": f"{rec_prob:.0%} chance of recession within 12 months (NY Fed probit)"})
+
+    if "BAA10Y" in data and len(data["BAA10Y"]) > 500:
+        vals = [v for _, v in data["BAA10Y"]]
+        cur, srt = vals[-1], sorted(vals)
+        pctile = sum(1 for v in srt if v <= cur) / len(srt)
+        sig.append({"key": "credit", "label": "Corporate credit spread (Baa minus 10-yr Treasury)",
+                    "value": round(cur, 2), "unit": "pp",
+                    "status": "warn" if pctile >= 0.8 else ("watch" if pctile >= 0.6 else "ok"),
+                    "detail": f"{pctile:.0%} of the past {len(vals)//252} years were tighter; 10-yr median {statistics.median(vals):.2f}"})
+
+    if "UNRATE" in data and len(data["UNRATE"]) >= 15:
+        u = [v for _, v in data["UNRATE"]]
+        m3 = [statistics.mean(u[i - 2:i + 1]) for i in range(2, len(u))]
+        sahm = m3[-1] - min(m3[-13:-1])
+        sig.append({"key": "sahm", "label": "Sahm rule (unemployment momentum)",
+                    "value": round(sahm, 2), "unit": "pp",
+                    "status": st(sahm, 0.3, 0.5),
+                    "detail": f"unemployment {u[-1]:.1f}%; 0.50 has marked the start of past recessions"})
+
+    if "CPIAUCSL" in data and len(data["CPIAUCSL"]) > 13:
+        c = [v for _, v in data["CPIAUCSL"]]
+        yoy = (c[-1] / c[-13] - 1) * 100
+        ann3 = ((c[-1] / c[-4]) ** 4 - 1) * 100
+        worst = max(yoy, ann3)
+        sig.append({"key": "inflation", "label": "Inflation (CPI, past year and last 3 months annualized)",
+                    "value": round(yoy, 1), "unit": "%",
+                    "status": "warn" if worst >= 4 else ("watch" if worst >= 2.75 else "ok"),
+                    "detail": f"{ann3:.1f}% annualized over 3 months; market expects {be10:.2f}% a year for 10 years"})
+
+    if vix is not None:
+        rv = None
+        if "SP500" in data and len(data["SP500"]) > 22:
+            px = [v for _, v in data["SP500"]][-22:]
+            r = [math.log(px[i] / px[i - 1]) for i in range(1, len(px))]
+            rv = statistics.stdev(r) * math.sqrt(252) * 100
+        sig.append({"key": "vol", "label": "Implied vs realized volatility (VIX minus past-month S&P volatility)",
+                    "value": round(vix - rv, 1) if rv is not None else round(vix, 1), "unit": "pts",
+                    "status": st(vix, 20, 30),
+                    "detail": f"VIX {vix:.1f}" + (f" vs {rv:.1f} realized: options price {'more' if vix > rv else 'less'} risk than the market has shown" if rv is not None else "")})
+        # risk-neutral odds of a 10% fall within 3 months, lognormal with sigma = VIX
+        sigma, T, rf = vix / 100, 0.25, (tbill or 0) / 100
+        z = (math.log(0.9) - (rf - sigma ** 2 / 2) * T) / (sigma * math.sqrt(T))
+        p10 = norm_cdf(z)
+        sig.append({"key": "tail", "label": "Option-implied odds the S&P 500 falls 10%+ within 3 months",
+                    "value": round(p10 * 100, 1), "unit": "%",
+                    "status": "warn" if p10 >= 0.2 else ("watch" if p10 >= 0.12 else "ok"),
+                    "detail": "risk-neutral, lognormal prices with volatility = VIX (Black-Scholes N(-d2))"})
+
+    sig.append({"key": "real", "label": "Real 10-yr yield (TIPS)",
+                "value": round(real10, 2), "unit": "%",
+                "status": "watch" if real10 >= 2.5 else "ok",
+                "detail": "above ~2.5% money is tight for borrowers, but savers lock in strong real returns"})
+    return sig
 
 
 def max_drawdown(px):

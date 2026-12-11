@@ -13,7 +13,7 @@
   --paper:#F2F4F1; --ink:#17231E; --muted:#56675F; --rule:#CBD4CE; --field:#FFFFFF; --accent:#2C4F86; --focus:#B8891C;
   /* chart series: validated categorical slots 1-3 (blue, orange, aqua) */
   --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --fan:rgba(37,125,224,.16); --target:#17231E;
-  --good:#2E6B4F; --warn:#8A2E1E;
+  --good:#2E6B4F; --warn:#8A2E1E; --watch:#8A5A00;
   color-scheme: light; box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
@@ -21,13 +21,13 @@
   :root:where(:not([data-theme="light"])){
     --paper:#14201B; --ink:#E3EAE5; --muted:#9AAAA2; --rule:#2E3D36; --field:#1B2923; --accent:#93B3EA; --focus:#E0BC5A;
     --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --fan:rgba(51,140,237,.22); --target:#E3EAE5;
-    --good:#7DC9A2; --warn:#F0927E; color-scheme: dark;
+    --good:#7DC9A2; --warn:#F0927E; --watch:#E0BC5A; color-scheme: dark;
   }
 }
 :root[data-theme="dark"]{
   --paper:#14201B; --ink:#E3EAE5; --muted:#9AAAA2; --rule:#2E3D36; --field:#1B2923; --accent:#93B3EA; --focus:#E0BC5A;
   --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --fan:rgba(51,140,237,.22); --target:#E3EAE5;
-  --good:#7DC9A2; --warn:#F0927E; color-scheme: dark;
+  --good:#7DC9A2; --warn:#F0927E; --watch:#E0BC5A; color-scheme: dark;
 }
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none!important}
@@ -112,6 +112,17 @@ details.tableview summary{cursor:pointer; color:var(--muted); font-size:.9rem}
 .bar-mark{position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--target)}
 .bar-row .amt{text-align:right; font-weight:600}
 @media (max-width:520px){.bar-row{grid-template-columns:5.5rem minmax(0,1fr) 4.8rem; font-size:.86rem}}
+.findings{list-style:none; padding:0; margin:1.4rem 0 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; max-width:1000px}
+.findings li{border-top:3px solid var(--accent); padding-top:.6rem; font-size:.98rem}
+.findings b{display:block; font-size:1.05rem; margin-bottom:.2rem}
+.thesis{color:var(--muted); font-size:.98rem; max-width:70ch; margin:1rem 0 0}
+.badge{display:inline-flex; align-items:center; gap:.35rem; font-weight:600; font-size:.86rem; white-space:nowrap}
+.badge i{width:10px; height:10px; border-radius:50%; display:inline-block}
+.badge.ok{color:var(--good)} .badge.ok i{background:var(--good)}
+.badge.watch{color:var(--watch)} .badge.watch i{background:var(--watch); border-radius:2px; transform:rotate(45deg)}
+.badge.warn{color:var(--warn)} .badge.warn i{background:var(--warn); border-radius:0; clip-path:polygon(50% 0,100% 100%,0 100%)}
+#sigTable td:nth-child(2){font-weight:600; white-space:nowrap}
+#sigTable td:last-child, #sigTable th:last-child{text-align:left; color:var(--muted); font-size:.88rem}
 footer{padding:2rem 0 3rem; color:var(--muted); font-size:.88rem; border-top:1px solid var(--rule)}
 .error{border-left:4px solid var(--warn); padding:.8rem 1rem; background:var(--field); max-width:70ch}
 @media (prefers-reduced-motion: reduce){*{transition:none!important; animation:none!important}}
@@ -129,6 +140,8 @@ footer{padding:2rem 0 3rem; color:var(--muted); font-size:.88rem; border-top:1px
   <div class="hero">
     <h1 id="heroH1">How much do you need to invest to retire comfortably?</h1>
     <p class="claim" id="heroClaim">Loading today’s market data…</p>
+    <ul class="findings" id="findings" aria-label="Today’s key findings"></ul>
+    <p class="thesis">One question runs through the site: <b>given what markets are pricing today, how much does a young professional need to invest, and how do career, school and city choices change the answer?</b> Expected returns, the 12-month outlook, pension values and safe withdrawal rates are all rebuilt from live Treasury, TIPS, options and labor-market data every weekday.</p>
     <p class="status" id="status"></p>
   </div>
 
@@ -194,9 +207,12 @@ footer{padding:2rem 0 3rem; color:var(--muted); font-size:.88rem; border-top:1px
   <!-- ===================== MARKET ===================== -->
   <section id="market" aria-labelledby="h-market">
     <h2 id="h-market">Markets today, and what they imply for the next year and the next forty</h2>
-    <p class="lede">Every number in this section is downloaded from the Federal Reserve Bank of St. Louis (FRED) after each weekday’s close and turned into the return assumptions the planner uses.</p>
+    <p class="lede">Every number in this section is downloaded after each weekday’s close, from the Federal Reserve Bank of St. Louis (FRED) with the U.S. Treasury and Cboe as backups, and turned into the 12-month outlook and the return assumptions the planner uses.</p>
     <div class="tiles" id="mktTiles"></div>
-    <div class="grid2">
+    <h3>The next 12 months: seven signals</h3>
+    <p class="lede" style="margin-bottom:.6rem" id="sigLede">Each signal is computed from live data with a rule that has a track record. Status uses fixed thresholds, listed under Method.</p>
+    <div class="table-scroll"><table id="sigTable"></table></div>
+    <div class="grid2" style="margin-top:1.6rem">
       <div class="prose" id="mktStory"><p>Waiting for data.</p></div>
       <div class="table-scroll"><table id="cmaTable"></table></div>
     </div>
@@ -330,6 +346,7 @@ footer{padding:2rem 0 3rem; color:var(--muted); font-size:.88rem; border-top:1px
       <p><b>Navy pay.</b> 2026 DFAS officer basic pay table; 2026 BAH for the Washington, DC area; officer BAS of $328.48 a month. Blended Retirement System: pension of 2% × years × average of the highest 36 months of basic pay at 20 years; 1% automatic plus up to 4% matching TSP contributions on basic pay. The nuclear officer continuation bonus annual rate for submarine officers is $50,000 (NAVADMIN 087/25); the default here is $60,000 a year to match the author’s contract; set the bonus and its end year to your own.</p>
       <p><b>Civilian pay.</b> Private finance: $175,000 is a typical median base salary for 2026 top-program MBA graduates going into finance; the BLS median for financial and investment analysts was $102,740 in May 2025. Federal: 2026 GS table for the Washington-Baltimore locality (GS-13 step 1 $121,785, GS-14 $143,913, GS-15 $169,279; pay then rises about 3% a year through the steps to the grade’s step 10), FERS annuity of 1% of the high-3 per year of service, 1.1% at 62 or older with 20 years, with active-duty years bought back at 3% of basic pay. FERS employees hired after 2013 pay 4.4% of pay toward the annuity.</p>
       <p><b>Pension value.</b> An inflation-adjusted pension is close to a ladder of TIPS, so it is valued with the 10-year TIPS real yield as a flat discount rate. Its modified duration is computed the same way as for a bond. The value changes every day with real yields.</p>
+      <p><b>12-month signals.</b> Yield curve: 10-year minus 3-month Treasury, monthly average (warning below 0, watch below 0.5), with the New York Fed’s probit for recession odds. Credit: Moody’s Baa corporate yield minus the 10-year Treasury, ranked against its own history (watch above the 60th percentile, warning above the 80th). Sahm rule: the 3-month average unemployment rate minus its low over the prior 12 months (watch at 0.30, warning at 0.50). Inflation: CPI over 12 months and over 3 months annualized (watch at 2.75%, warning at 4%). Volatility: VIX against the S&P 500’s realized volatility over the past month (watch when the VIX is above 20, warning above 30). Tail risk: the risk-neutral probability that the S&P 500 ends 3 months at least 10% lower, N(−d2) from Black-Scholes with volatility equal to the VIX and the T-bill rate as the risk-free rate (watch at 12%, warning at 20%); the VIX is a 30-day measure, so stretching it to 3 months is an approximation. Real yield: watch above 2.5%. If a source fails on a given day the last reading is kept and marked. CAPE: when the published value cannot be downloaded, the last published value is moved in proportion to the S&P 500, since its 10-year earnings average changes slowly.</p>
       <p><b>Retirement cost by city.</b> Base spending is the BLS Consumer Expenditure Survey average for households headed by someone 65 to 74 ($65,354 in 2024, FRED series CXUTOTALEXPLB0408M), times the lifestyle factor, times the metro area’s BEA regional price parity ÷ 100 (2024: Miami 114.2, Los Angeles 113.6, New York 112.6, Washington 108.9, Chicago 103.6). Savings needed = (spending − Social Security − pension) ÷ withdrawal rate. Two rates are shown: the traditional 4% rule, and the market-implied rate, which is what a ladder of TIPS would pay out each year, inflation-adjusted, over the retirement length at today’s real yield. Social Security defaults to the January 2026 average retired-worker benefit of $2,071 a month; a high earner can expect more. State income taxes are not modeled.</p>
       <p><b>Grad school.</b> Starting pay: MBA $175,000 (median base at Booth, Kellogg, Columbia and Tuck for the Class of 2025; Harvard and Wharton reported about $185,000), plus a $30,000 signing bonus. Law: NALP Class of 2025 median $100,000; large-firm first-year salary $225,000. Medicine: residency stipends from the 2025 AAMC survey ($68,166 in the first year, rising about $2,500 a year), then $386,000, Medscape’s 2026 average physician pay (Doximity reports $438,269). Tuition: private law schools average $56,870 for 2025–26; private medical schools’ median is $74,661; $82,000 is a round figure for a top MBA program. The GI Bill pays up to $30,908 a year at private schools (2026–27), 9 months of entitlement per school year, plus the housing allowance; Yellow Ribbon can cover the rest at participating schools. Pay after school grows 5% a year above inflation for 10 years for the MBA, 4% for law, 1% for medicine, then 1%. The value of each option is the present value of its extra pay and tuition versus the no-new-degree job, at the planner’s real return; its return is the internal rate of return of those differences. Civilian pay with no new degree is an assumption; recruiter placement examples for nuclear-trained officers have run about $105,000–$160,000.</p>
       <p><b>Simplifications.</b> Taxes are not modeled; the savings rate is applied to gross pay (BAH and BAS are tax-free, which favors the Navy path slightly more than shown). Social Security, VA disability, the BRS lump-sum option, continuation pay and spousal income are left out. Pay tables are assumed to keep pace with inflation. This is an educational model, not financial advice.</p>
@@ -664,6 +681,17 @@ function updatePlan(){
   }
   $("sensTable").innerHTML = sh+"</tbody>";
   lastPlan = { medToday: medFinal/defl, ret, age };
+  { // today's key findings
+    const pH = portfolio(w, A, "historical", 0, num("fee")), dH = deterministic(pH, Y, cg);
+    const finNow = (S0*det.A[Y] + C*det.B[Y])/defl, finHist = (S0*dH.A[Y] + C*dH.B[Y])/defl, gapPct = (1 - finNow/finHist)*100;
+    const S = (M.outlook && M.outlook.signals) || [], flag = S.filter(x=>x.status!=="ok").length;
+    const ladder = ladderRate(M.market.real10/100, 30)*100;
+    $("findings").innerHTML = [
+      `<li><b>Expect ${Math.round(gapPct)}% less at ${ret} than the old 10% rule of thumb says.</b>Priced off today’s valuations, stocks are expected to return ${pct(A.stocks.conservative,1)} a year, not the historical ${A.stocks.historical.toFixed(0)}%. This plan grows to about ${big(finNow)} in today’s dollars, versus ${big(finHist)} at historical returns.</li>`,
+      `<li><b>${flag} of ${S.length||7} market signals flagged.</b>The yield curve puts the chance of a recession in the next year at ${pct(M.outlook.recession_prob_12m*100,0)}; see the scorecard under <a href="#market">Markets today</a>.</li>`,
+      `<li><b>Risk-free retirement income pays ${pct(ladder,2)} a year.</b>At a ${pct(M.market.real10,2)} TIPS yield, a 30-year inflation-protected ladder pays out more than the 4% rule, and a military pension is worth less on paper than when rates were low.</li>`
+    ].join("");
+  }
   updateCareer();
 }
 function tile(cls,k,v,s){ return `<div class="tile ${cls}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s||""}</div></div>`; }
@@ -679,7 +707,7 @@ function renderMarket(){
     tile("","10-yr TIPS real yield", pct(m.real10,2), "return above inflation, risk-free"),
     tile("","Inflation the market expects", pct(m.breakeven10,2), "10-yr breakeven, per year"),
     tile("","3-month T-bill", pct(m.tbill3m,2), "cash today"),
-    tile("","Shiller CAPE", m.cape? m.cape.toFixed(1):"n/a", m.cape_as_of?`as of ${m.cape_as_of}; long-run mean ~17`:"long-run mean ~17"),
+    tile("","Shiller CAPE", m.cape? m.cape.toFixed(1):"n/a", m.cape_method==="nowcast"?`last published value moved with the S&P 500; long-run mean ~17`:(m.cape_as_of?`as of ${m.cape_as_of}; long-run mean ~17`:"long-run mean ~17")),
     tile("","VIX", m.vix? m.vix.toFixed(1):"n/a", "expected S&P volatility, next 30 days"),
     tile("","Recession within 12 months", pct(o.recession_prob_12m*100,0), "yield-curve model"),
     tile("","S&P 500", m.sp500&&m.sp500.level? m.sp500.level.toLocaleString("en-US",{maximumFractionDigits:0}):"n/a",
@@ -690,8 +718,9 @@ function renderMarket(){
   const paras=[];
   paras.push(`<p><b>Stocks are priced for lower returns than people expect.</b> At a CAPE of ${m.cape?m.cape.toFixed(1):"n/a"}, the S&P 500’s cyclically adjusted earnings yield is ${ey!==null?pct(ey,2):"n/a"}${excess!==null?`, which is ${excess<0?`<b>${pct(Math.abs(excess),2)} below</b>`:`${pct(excess,2)} above`} the ${pct(m.real10,2)} real yield on a risk-free 10-year TIPS`:""}. The valuation-based estimate of the S&P’s long-run return is ${A.stocks.cape_based?pct(A.stocks.cape_based,1):"n/a"} a year, and the building-block estimate is ${pct(A.stocks.building_block,1)}. The planner’s conservative case averages a 3-point-premium version of the second with the first: <b>${pct(A.stocks.conservative,1)}</b>.</p>`);
   paras.push(`<p><b>Bonds are worth owning again.</b> The 10-year Treasury yields ${pct(m.y10,2)}, so stocks are expected to beat bonds by only about <b>${pct(prem,1)} a year</b> on the conservative case. For a young investor that does not argue for abandoning stocks, since the horizon is long, but it does argue against plugging 10% into a retirement calculator. Doing so would understate the savings you need by a large margin; compare the columns in the table above.</p>`);
-  paras.push(`<p><b>The next 12 months.</b> The 10-year minus 3-month spread averages ${(m.spread_10y3m_month_avg).toFixed(2)} points this month, so the curve is ${curveTxt}. The New York Fed’s model turns that into a <b>${pct(o.recession_prob_12m*100,0)}</b> chance of a recession within a year${o.recession_prob_12m<0.2?", below the roughly 30% level that preceded past recessions":""}. Inflation expectations of ${pct(m.breakeven10,2)} sit close to the Fed’s 2% target. ${m.vix? (m.vix<20?`The VIX at ${m.vix.toFixed(1)} says options traders see ordinary volatility ahead.`:`The VIX at ${m.vix.toFixed(1)} says options traders are paying up for protection.`):""} For a saver this mix points to keeping contributions steady, since a downturn in the next year would mean buying at lower prices, and to holding some bonds now that they pay well above inflation.</p>`);
+  paras.push(`<p><b>The next 12 months.</b> The 10-year minus 3-month spread averages ${(m.spread_10y3m_month_avg).toFixed(2)} points this month, so the curve is ${curveTxt}. The New York Fed’s model turns that into a <b>${pct(o.recession_prob_12m*100,0)}</b> chance of a recession within a year. Inflation expectations of ${pct(m.breakeven10,2)} sit close to the Fed’s 2% target. ${m.vix? (m.vix<20?`The VIX at ${m.vix.toFixed(1)} says options traders see ordinary volatility ahead.`:`The VIX at ${m.vix.toFixed(1)} says options traders are paying up for protection.`):""} For a saver this mix points to keeping contributions steady, since a downturn in the next year would mean buying at lower prices, and to holding some bonds now that they pay well above inflation.</p>`);
   $("mktStory").innerHTML = paras.join("");
+  renderSignals();
 
   const row=(a,ret,vol,how)=>`<tr><td>${a}<div class="note">${how}</div></td><td>${ret}</td><td>${vol}</td></tr>`;
   $("cmaTable").innerHTML = `<thead><tr><th>Asset, expected return per year</th><th>Return</th><th>Volatility</th></tr></thead><tbody>`+
@@ -720,6 +749,19 @@ function renderMarket(){
     o.plugins.tooltip.callbacks.title = it=> it.length? new Date(it[0].parsed.x).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",year:"numeric"}):"";
     recChart = new Chart($("recChart"), {type:"line", data:{datasets:[{label:"Recession probability", data:toPts(H.recession_prob), borderColor:css("--s1")}]}, options:o});
   } else { $("recChart").parentElement.outerHTML = `<p class="note">The ten-year history appears after the first scheduled data refresh.</p>`; }
+}
+
+/* ---------- 12-month signals ---------- */
+const STATUS_TXT = { ok:"Calm", watch:"Watch", warn:"Warning" };
+function renderSignals(){
+  const S = (M.outlook && M.outlook.signals) || [];
+  if (!S.length){ $("sigTable").outerHTML = `<p class="note">The signal table appears after the next automatic data refresh.</p>`; return; }
+  const fmt = x => x.unit==="%" ? x.value.toFixed(1)+"%" : x.unit==="pp" ? (x.value>=0?"+":"−")+Math.abs(x.value).toFixed(2)+" pts" : (x.value>=0?"+":"−")+Math.abs(x.value).toFixed(1)+" pts";
+  $("sigTable").innerHTML = `<thead><tr><th>Signal</th><th>Now</th><th>Status</th><th>What it says</th></tr></thead><tbody>` +
+    S.map(x=>`<tr><td>${x.label}${x.stale?' <span class="note">(last available reading)</span>':""}</td><td>${fmt(x)}</td><td><span class="badge ${x.status}"><i aria-hidden="true"></i>${STATUS_TXT[x.status]||x.status}</span></td><td>${x.detail}</td></tr>`).join("") + `</tbody>`;
+  const n = k => S.filter(x=>x.status===k).length;
+  const flagged = S.filter(x=>x.status!=="ok").map(x=>x.label.split(" (")[0]);
+  $("sigLede").innerHTML = `<b>${n("warn")} warning${n("warn")===1?"":"s"}, ${n("watch")} to watch, ${n("ok")} calm.</b> ${flagged.length?`Flagged: ${flagged.join("; ")}.`:"Nothing is flagged."} Each signal is computed from live data with a rule that has a track record; thresholds are listed under Method.`;
 }
 
 /* ---------- career ---------- */
