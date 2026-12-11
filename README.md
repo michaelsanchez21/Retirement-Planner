@@ -1,7 +1,7 @@
 # Retirement Planner — priced off today's markets
 
 **Live site:** https://michaelsanchez21.github.io/Retirement-Planner/
-**Author:** M.A. Sanchez
+**Author:** M.A. Sanchez — U.S. naval officer; U.S. Naval Academy (mathematics with economics), Duke University (Master of Engineering Management)
 
 One question runs through the site: *given what markets are pricing today, how much does a young professional need to invest, and how do career, school and city choices change the answer?* Every number that depends on markets is rebuilt from public data each weekday by a GitHub Actions job, so the page stays current without manual edits.
 
