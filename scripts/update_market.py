@@ -81,6 +81,9 @@ def fetch(url, timeout=30, tries=3):
 TREASURY_CSV = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
                 "daily-treasury-rates.csv/{y}/all?type={kind}&field_tdr_date_value={y}&page&_format=csv")
 CBOE_VIX = "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
+CBOE_SPX = "https://cdn.cboe.com/api/global/us_indices/daily_prices/SPX_History.csv"
+BLS_V1 = "https://api.bls.gov/publicAPI/v1/timeseries/data/{sid}"
+BLS_IDS = {"UNRATE": "LNS14000000", "CPIAUCSL": "CUSR0000SA0"}   # same definitions as the FRED series
 _cache = {}
 
 
@@ -135,6 +138,26 @@ def fallback_series(sid):
         return sorted((d, round(ten[d] - real[d], 2)) for d in ten if d in real)
     if sid == "DFII10":
         return treasury_curve("daily_treasury_real_yield_curve", 4).get("10 YR", [])
+    if sid in BLS_IDS:
+        js = json.loads(fetch(BLS_V1.format(sid=BLS_IDS[sid]), timeout=30, tries=2))
+        rows = []
+        for item in js["Results"]["series"][0]["data"]:
+            per = item.get("period", "")
+            if per.startswith("M") and per != "M13":
+                try:
+                    rows.append((f"{item['year']}-{per[1:]}-01", float(item["value"])))
+                except ValueError:
+                    pass
+        return sorted(rows)
+    if sid == "SP500":
+        rows = []
+        for row in csv.DictReader(io.StringIO(fetch(CBOE_SPX, timeout=30, tries=2))):
+            try:
+                rows.append((_iso(row["DATE"]), float(row["SPX"])))
+            except (KeyError, ValueError):
+                pass
+        cutoff = (date.today() - timedelta(days=365 * 11)).isoformat()
+        return sorted(r for r in rows if r[0] >= cutoff)
     if sid == "VIXCLS":
         rows = []
         for row in csv.DictReader(io.StringIO(fetch(CBOE_VIX, timeout=30, tries=2))):
@@ -147,7 +170,23 @@ def fallback_series(sid):
     return []
 
 
+_fred_fail = [0]
+
+
 def fred_series(sid, years=11):
+    # circuit breaker: after 3 straight timeouts, stop waiting on FRED for this run
+    if _fred_fail[0] >= 3:
+        raise RuntimeError("FRED unreachable this run; skipped")
+    try:
+        rows = _fred_series(sid, years)
+        _fred_fail[0] = 0
+        return rows
+    except Exception:
+        _fred_fail[0] += 1
+        raise
+
+
+def _fred_series(sid, years=11):
     start = (date.today() - timedelta(days=365 * years)).isoformat()
     text = fetch(FRED_CSV.format(sid=sid, start=start), timeout=25, tries=2)
     rows = []
@@ -222,7 +261,7 @@ def main():
                 rows = fallback_series(sid)
                 if rows:
                     data[sid] = rows
-                    sources[sid] = "Treasury" if sid != "VIXCLS" else "Cboe"
+                    sources[sid] = "BLS" if sid in BLS_IDS else ("Cboe" if sid in ("VIXCLS", "SP500") else "Treasury")
                     print("  used fallback for", sid, file=sys.stderr)
                 else:
                     errors.append(f"{sid}: {e}")
