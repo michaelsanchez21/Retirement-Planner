@@ -105,6 +105,13 @@ details.tableview summary{cursor:pointer; color:var(--muted); font-size:.9rem}
 .method p{margin:0 0 1rem; break-inside:avoid}
 .formula{font-style:italic}
 .pos{color:var(--good)} .neg{color:var(--warn)}
+.bars{display:grid; gap:.55rem; margin:1rem 0 .4rem}
+.bar-row{display:grid; grid-template-columns:minmax(90px,9rem) minmax(0,1fr) 6.5rem; gap:.8rem; align-items:center; font-size:.94rem}
+.bar-track{position:relative; height:22px; border-radius:4px; background:var(--field); box-shadow:inset 0 0 0 1px var(--rule)}
+.bar-fill{position:absolute; left:0; top:0; bottom:0; border-radius:4px; background:var(--s1)}
+.bar-mark{position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--target)}
+.bar-row .amt{text-align:right; font-weight:600}
+@media (max-width:520px){.bar-row{grid-template-columns:5.5rem minmax(0,1fr) 4.8rem; font-size:.86rem}}
 footer{padding:2rem 0 3rem; color:var(--muted); font-size:.88rem; border-top:1px solid var(--rule)}
 .error{border-left:4px solid var(--warn); padding:.8rem 1rem; background:var(--field); max-width:70ch}
 @media (prefers-reduced-motion: reduce){*{transition:none!important; animation:none!important}}
@@ -115,7 +122,7 @@ footer{padding:2rem 0 3rem; color:var(--muted); font-size:.88rem; border-top:1px
   <header class="mast">
     <span class="name">M.A. Sanchez · Retirement Planner</span>
     <nav aria-label="Sections">
-      <a href="#plan">Plan</a><a href="#market">Markets today</a><a href="#career">Career paths</a><a href="#method">Method</a><a href="term-premium.html">Term Premium Monitor</a>
+      <a href="#plan">Plan</a><a href="#market">Markets today</a><a href="#career">Career paths</a><a href="#cities">Where to retire</a><a href="#school">Grad school</a><a href="#method">Method</a><a href="term-premium.html">Term Premium Monitor</a>
     </nav>
   </header>
 
@@ -257,6 +264,62 @@ footer{padding:2rem 0 3rem; color:var(--muted); font-size:.88rem; border-top:1px
     <div class="callout" id="giBox"></div>
   </section>
 
+  <!-- ===================== CITIES ===================== -->
+  <section id="cities" aria-labelledby="h-cities">
+    <h2 id="h-cities">Where you retire: what a comfortable retirement costs in five cities</h2>
+    <p class="lede">Spending starts from what U.S. households headed by someone 65 to 74 actually spend (BLS Consumer Expenditure Survey), scaled by a lifestyle factor and by each metro area’s price level (BEA regional price parities, U.S. = 100). Social Security and any pension cover part of it; savings must cover the rest. Both data sets refresh automatically when the government publishes new figures.</p>
+    <div class="controls" id="cityControls">
+      <label>Lifestyle
+        <select id="lifestyle"><option value="1">Typical retiree household</option><option value="1.25" selected>Comfortable (+25%)</option><option value="1.5">Well-off (+50%)</option><option value="2">Affluent (2×)</option></select></label>
+      <label>Social Security ($ per month, today’s $)<input type="number" id="ssMonthly" min="0" step="50" value="2071"></label>
+      <label>Pension counted
+        <select id="pensionPick"><option value="navy" selected>Navy to 20</option><option value="navy30">Navy to 30</option><option value="fed">Federal (FERS)</option><option value="none">None (private path)</option></select></label>
+      <label>Retirement lasts (years)<input type="number" id="retYears" min="10" max="50" step="1" value="30"></label>
+    </div>
+    <div class="tiles" id="cityTiles"></div>
+    <div class="chart-head"><div class="key">
+      <span><i class="area" style="background:var(--s1)"></i>Savings needed at retirement, today’s dollars (market-implied rate)</span>
+      <span><i style="background:var(--target); width:3px; height:14px"></i>Your plan’s middle outcome</span>
+    </div></div>
+    <div class="bars" id="cityBars" role="img" aria-label="Savings needed to retire in each city compared with the planner's median outcome"></div>
+    <div class="table-scroll" style="margin-top:1rem"><table id="cityTable"></table></div>
+    <p class="src" id="cityNote"></p>
+  </section>
+
+  <!-- ===================== GRAD SCHOOL ===================== -->
+  <section id="school" aria-labelledby="h-school">
+    <h2 id="h-school">Grad school: does an MBA, a law degree or a medical degree pay?</h2>
+    <p class="lede" id="schoolLede">Each degree is treated as an investment: years of school and training are the cost, higher pay afterward is the return. Every option starts the day you leave the Navy (the year set under Career paths) and is compared with taking a civilian job right away with the degrees you already have. Staying in the Navy is shown too. Today’s dollars, before tax.</p>
+    <div class="controls" id="schoolControls">
+      <label>Civilian pay with no new degree ($)<input type="number" id="basePay" min="0" step="5000" value="130000"></label>
+      <label>Its growth above inflation, first 10 yrs (%)<input type="number" id="baseGrowth" min="0" max="15" step="0.5" value="3"></label>
+      <label>GI Bill months left<input type="number" id="giMonths" min="0" max="48" step="1" value="36"></label>
+      <label>Yellow Ribbon covers tuition above the cap
+        <select id="yellow"><option value="yes" selected>Yes</option><option value="no">No</option></select></label>
+      <label>MBA tuition ($ per year)<input type="number" id="mbaTuition" min="0" step="1000" value="82000"></label>
+      <label>MBA starting base pay ($)<input type="number" id="mbaPay" min="0" step="5000" value="175000"></label>
+      <label>Law school tuition ($ per year)<input type="number" id="lawTuition" min="0" step="1000" value="56870"></label>
+      <label>Law outcome
+        <select id="lawPath"><option value="100000" selected>Median new lawyer ($100K)</option><option value="225000">Large law firm ($225K)</option></select></label>
+      <label>Pre-med coursework first (years)<input type="number" id="premedYrs" min="0" max="3" step="1" value="1"></label>
+      <label>Medical school tuition ($ per year)<input type="number" id="medTuition" min="0" step="1000" value="74661"></label>
+      <label>Residency length (years)<input type="number" id="resYrs" min="3" max="8" step="1" value="3"></label>
+      <label>Physician pay after training ($)<input type="number" id="mdPay" min="0" step="10000" value="386000"></label>
+    </div>
+    <div class="tiles" id="schoolTiles"></div>
+    <div class="chart-head"><div class="key">
+      <span><i style="background:var(--s1)"></i>Stay in the Navy to 20</span>
+      <span><i style="background:var(--s2)"></i>MBA</span>
+      <span><i style="background:var(--s3)"></i>Law degree (JD)</span>
+      <span><i style="background:var(--s4)"></i>Medical degree (MD)</span>
+      <span><i class="dash"></i>Civilian job, no new degree (zero line)</span>
+    </div></div>
+    <div class="canvas-box"><canvas id="schoolChart" role="img" aria-label="Cumulative value of each option compared with taking a civilian job right away, by age, discounted to today"></canvas></div>
+    <p class="src">Running total of extra pay (or lost pay and tuition) compared with the no-new-degree job, discounted at the planner’s real return. A line crossing zero is the age the choice has paid for itself.</p>
+    <div class="table-scroll" style="margin-top:1rem"><table id="schoolTable"></table></div>
+    <div class="prose" id="schoolStory" style="margin-top:1.2rem"></div>
+  </section>
+
   <!-- ===================== METHOD ===================== -->
   <section id="method" aria-labelledby="h-method">
     <h2 id="h-method">Method and sources</h2>
@@ -267,8 +330,10 @@ footer{padding:2rem 0 3rem; color:var(--muted); font-size:.88rem; border-top:1px
       <p><b>Navy pay.</b> 2026 DFAS officer basic pay table; 2026 BAH for the Washington, DC area; officer BAS of $328.48 a month. Blended Retirement System: pension of 2% × years × average of the highest 36 months of basic pay at 20 years; 1% automatic plus up to 4% matching TSP contributions on basic pay. The nuclear officer continuation bonus annual rate for submarine officers is $50,000 (NAVADMIN 087/25); the default here is $60,000 a year to match the author’s contract; set the bonus and its end year to your own.</p>
       <p><b>Civilian pay.</b> Private finance: $175,000 is a typical median base salary for 2026 top-program MBA graduates going into finance; the BLS median for financial and investment analysts was $102,740 in May 2025. Federal: 2026 GS table for the Washington-Baltimore locality (GS-13 step 1 $121,785, GS-14 $143,913, GS-15 $169,279; pay then rises about 3% a year through the steps to the grade’s step 10), FERS annuity of 1% of the high-3 per year of service, 1.1% at 62 or older with 20 years, with active-duty years bought back at 3% of basic pay. FERS employees hired after 2013 pay 4.4% of pay toward the annuity.</p>
       <p><b>Pension value.</b> An inflation-adjusted pension is close to a ladder of TIPS, so it is valued with the 10-year TIPS real yield as a flat discount rate. Its modified duration is computed the same way as for a bond. The value changes every day with real yields.</p>
+      <p><b>Retirement cost by city.</b> Base spending is the BLS Consumer Expenditure Survey average for households headed by someone 65 to 74 ($65,354 in 2024, FRED series CXUTOTALEXPLB0408M), times the lifestyle factor, times the metro area’s BEA regional price parity ÷ 100 (2024: Miami 114.2, Los Angeles 113.6, New York 112.6, Washington 108.9, Chicago 103.6). Savings needed = (spending − Social Security − pension) ÷ withdrawal rate. Two rates are shown: the traditional 4% rule, and the market-implied rate, which is what a ladder of TIPS would pay out each year, inflation-adjusted, over the retirement length at today’s real yield. Social Security defaults to the January 2026 average retired-worker benefit of $2,071 a month; a high earner can expect more. State income taxes are not modeled.</p>
+      <p><b>Grad school.</b> Starting pay: MBA $175,000 (median base at Booth, Kellogg, Columbia and Tuck for the Class of 2025; Harvard and Wharton reported about $185,000), plus a $30,000 signing bonus. Law: NALP Class of 2025 median $100,000; large-firm first-year salary $225,000. Medicine: residency stipends from the 2025 AAMC survey ($68,166 in the first year, rising about $2,500 a year), then $386,000, Medscape’s 2026 average physician pay (Doximity reports $438,269). Tuition: private law schools average $56,870 for 2025–26; private medical schools’ median is $74,661; $82,000 is a round figure for a top MBA program. The GI Bill pays up to $30,908 a year at private schools (2026–27), 9 months of entitlement per school year, plus the housing allowance; Yellow Ribbon can cover the rest at participating schools. Pay after school grows 5% a year above inflation for 10 years for the MBA, 4% for law, 1% for medicine, then 1%. The value of each option is the present value of its extra pay and tuition versus the no-new-degree job, at the planner’s real return; its return is the internal rate of return of those differences. Civilian pay with no new degree is an assumption; recruiter placement examples for nuclear-trained officers have run about $105,000–$160,000.</p>
       <p><b>Simplifications.</b> Taxes are not modeled; the savings rate is applied to gross pay (BAH and BAS are tax-free, which favors the Navy path slightly more than shown). Social Security, VA disability, the BRS lump-sum option, continuation pay and spousal income are left out. Pay tables are assumed to keep pace with inflation. This is an educational model, not financial advice.</p>
-      <p><b>Data.</b> FRED: <a href="https://fred.stlouisfed.org/series/DGS10">DGS10</a>, <a href="https://fred.stlouisfed.org/series/DFII10">DFII10</a>, <a href="https://fred.stlouisfed.org/series/T10YIE">T10YIE</a>, <a href="https://fred.stlouisfed.org/series/T10Y3M">T10Y3M</a>, <a href="https://fred.stlouisfed.org/series/DTB3">DTB3</a>, <a href="https://fred.stlouisfed.org/series/VIXCLS">VIXCLS</a>, <a href="https://fred.stlouisfed.org/series/SP500">SP500</a>, <a href="https://fred.stlouisfed.org/series/CPIAUCSL">CPIAUCSL</a>. CAPE: <a href="https://www.multpl.com/shiller-pe">multpl.com</a>. Pay: <a href="https://www.dfas.mil/MilitaryMembers/payentitlements/Pay-Tables/Basic-Pay/CO">DFAS</a>, <a href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/">DTMO BAH</a>, <a href="https://militarypay.defense.gov/Pay/Retirement/">BRS</a>, <a href="https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/26Tables/html/DCB.aspx">OPM GS</a>, <a href="https://www.opm.gov/retirement-center/fers-information/computation/">FERS</a>, <a href="https://www.bls.gov/ooh/business-and-financial/financial-analysts.htm">BLS</a>, <a href="https://www.va.gov/education/benefit-rates/post-9-11-gi-bill-rates/">VA GI Bill rates</a>. Code: <a href="https://github.com/michaelsanchez21/Retirement-Planner">GitHub</a>.</p>
+      <p><b>Data.</b> FRED: <a href="https://fred.stlouisfed.org/series/DGS10">DGS10</a>, <a href="https://fred.stlouisfed.org/series/DFII10">DFII10</a>, <a href="https://fred.stlouisfed.org/series/T10YIE">T10YIE</a>, <a href="https://fred.stlouisfed.org/series/T10Y3M">T10Y3M</a>, <a href="https://fred.stlouisfed.org/series/DTB3">DTB3</a>, <a href="https://fred.stlouisfed.org/series/VIXCLS">VIXCLS</a>, <a href="https://fred.stlouisfed.org/series/SP500">SP500</a>, <a href="https://fred.stlouisfed.org/series/CPIAUCSL">CPIAUCSL</a>. CAPE: <a href="https://www.multpl.com/shiller-pe">multpl.com</a>. Pay: <a href="https://www.dfas.mil/MilitaryMembers/payentitlements/Pay-Tables/Basic-Pay/CO">DFAS</a>, <a href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/">DTMO BAH</a>, <a href="https://militarypay.defense.gov/Pay/Retirement/">BRS</a>, <a href="https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/26Tables/html/DCB.aspx">OPM GS</a>, <a href="https://www.opm.gov/retirement-center/fers-information/computation/">FERS</a>, <a href="https://www.bls.gov/ooh/business-and-financial/financial-analysts.htm">BLS</a>, <a href="https://www.va.gov/education/benefit-rates/post-9-11-gi-bill-rates/">VA GI Bill rates</a>, <a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">BEA regional price parities</a>, <a href="https://fred.stlouisfed.org/series/CXUTOTALEXPLB0408M">BLS retiree spending</a>, <a href="https://www.ssa.gov/OACT/COLA/colaeffect.html">SSA average benefit</a>, <a href="https://www.nalp.org/classof2025">NALP</a>, <a href="https://www.chicagobooth.edu/why-booth/stories/mba-employment-report-2025">Booth MBA outcomes</a>, <a href="https://www.ama-assn.org/medical-residents/residency-life/resident-physician-pay-still-rising-growth-trails-inflation">AAMC stipends</a>, <a href="https://www.beckershospitalreview.com/compensation-issues/50-stats-on-physician-compensation-in-2026/">physician pay</a>. Code: <a href="https://github.com/michaelsanchez21/Retirement-Planner">GitHub</a>.</p>
     </div>
   </section>
 
@@ -442,6 +507,63 @@ function careerPaths(o){
   }
   return { navy: run("navy20"), navy30: run("navy30"), fin: run("fin"), fed: run("fed"), N };
 }
+/* ===================== retirement cost by city ===================== */
+/* payout rate of a level, inflation-adjusted annuity (TIPS ladder) over n years at real yield r */
+function ladderRate(r, n){ return Math.abs(r)<1e-9 ? 1/n : r/(1-Math.pow(1+r,-n)); }
+function cityNeed(baseSpend, lifestyle, rpp, ss, pension, rate){
+  const spend = baseSpend*lifestyle*rpp/100, covered = Math.min(spend, ss+pension), gap = spend-covered;
+  return { spend, covered, gap, nest: gap/rate };
+}
+
+/* ===================== grad school as an investment ===================== */
+const STIPENDS = [68166,70499,73301,77593,81807,84744,89187,94215];   // AAMC 2025, PGY-1..8
+const GI_CAP = 30908.34;                                              // 2026-27 private-school cap
+/* q: startAge, endAge, r (real discount), basePay, baseG, giMonths, yellow, mha, plus per-degree inputs.
+   Returns yearly cash flows (pay, or housing stipend minus tuition) for each option. */
+function schoolOptions(q){
+  const n = Math.max(1, Math.round(q.endAge - q.startAge));
+  const career = (start, g1, k) => start*Math.pow(1+g1, Math.min(k,10))*Math.pow(1.01, Math.max(0,k-10));
+  function schoolYear(tuition, monthsLeft){        // one 9-month school year
+    const m = Math.min(9, Math.max(0, monthsLeft)), f = m/9;
+    const covered = f * (q.yellow ? tuition : Math.min(tuition, GI_CAP));
+    return { cf: q.mha*m - (tuition - covered), used:m, oop: tuition-covered };
+  }
+  function build(name, schoolYrs, tuitionFor, payAt){
+    let months = q.giMonths, oop = 0; const cf=[];
+    for (let t=0;t<n;t++){
+      if (t < schoolYrs){ const y = schoolYear(tuitionFor(t), months); months -= y.used; oop += y.oop; cf.push(y.cf); }
+      else cf.push(payAt(t - schoolYrs));
+    }
+    return { name, cf, schoolYrs, oop };
+  }
+  const base = build("base", 0, ()=>0, k => career(q.basePay, q.baseG, k));
+  const mba  = build("mba", 2, ()=>q.mbaTuition, k => career(q.mbaPay, q.mbaG, k) + (k===0 ? q.mbaSign : 0));
+  const jd   = build("jd", 3, ()=>q.lawTuition, k => career(q.lawPay, 0.04, k));
+  const pre = q.premedYrs, resY = q.resYrs;
+  const md   = build("md", pre+4, t => t < pre ? Math.min(q.premedTuition, GI_CAP) : q.medTuition,
+                  k => k < resY ? STIPENDS[Math.min(k, STIPENDS.length-1)] : q.mdPay*Math.pow(1.01, k-resY));
+  md.trainingYrs = resY;
+  const out = { base, mba, jd, md, n };
+  if (q.navyIncome) out.navy = { name:"navy", cf: q.navyIncome.slice(0,n), schoolYrs:0, oop:0 };
+  for (const k of Object.keys(out)){ if (k==="n"||k==="base") continue; const o=out[k];
+    const d = o.cf.map((v,i)=>v - base.cf[i]);
+    o.diff = d; o.npv = npv(d, q.r); o.irr = irr(d); o.total = o.cf.reduce((a,b)=>a+b,0);
+    let cum=0; o.cum = d.map((v,i)=> (cum += v/Math.pow(1+q.r, i+0.5)));
+    const neg = o.cum.findIndex(v=>v<0); let pay=null;
+    for (let i=0;i<o.cum.length;i++){ if (o.cum[i] >= 0 && (neg<0 || i>neg)) { pay = q.startAge+i+1; break; } }
+    o.paybackAge = neg<0 ? null : pay; o.alwaysAhead = neg<0;
+  }
+  base.total = base.cf.reduce((a,b)=>a+b,0);
+  return out;
+}
+function npv(cf, r){ return cf.reduce((s,v,i)=> s + v/Math.pow(1+r, i+0.5), 0); }
+function irr(cf){
+  const f = x => cf.reduce((s,v,i)=> s + v/Math.pow(1+x, i+0.5), 0);
+  let lo=-0.5, hi=1.5, flo=f(lo), fhi=f(hi);
+  if (!(flo*fhi < 0)) return null;
+  for (let k=0;k<200;k++){ const mid=(lo+hi)/2, fm=f(mid); if (flo*fm<=0){ hi=mid; fhi=fm; } else { lo=mid; flo=fm; } }
+  return (lo+hi)/2;
+}
 //@@ENGINE_END
 
 /* ===================== page ===================== */
@@ -451,7 +573,7 @@ const money = (v, d=0) => (v<0?"−":"")+"$"+Math.abs(v).toLocaleString("en-US",
 const big = v => Math.abs(v)>=1e6 ? (v<0?"−":"")+"$"+(Math.abs(v)/1e6).toFixed(2)+"M" : Math.abs(v)>=1e3 ? (v<0?"−":"")+"$"+Math.round(Math.abs(v)/1e3)+"K" : money(v);
 const pct = (v,d=1) => v.toFixed(d)+"%";
 const fmtDate = s => { const [y,m,d]=s.split("-").map(Number); return new Date(Date.UTC(y,m-1,d||1)).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric",year:"numeric"}); };
-let M=null, fanChart=null, careerChart=null, rateChart=null, recChart=null;
+let M=null, fanChart=null, careerChart=null, rateChart=null, recChart=null, schoolChart=null, lastPlan=null, lastCareer=null;
 const state = { targetMode:"future", scenario:"conservative", fanUnits:"future" };
 const SCEN_LABEL = { conservative:"Conservative", building_block:"Base", historical:"Historical avg", custom:"Custom" };
 
@@ -541,6 +663,7 @@ function updatePlan(){
       return `<td${s===state.scenario&&a===ret?' class="hi"':""}>${money(Math.ceil(requiredDet(d,S0,tF)/10)*10)}/mo</td>`; }).join("") + `</tr>`;
   }
   $("sensTable").innerHTML = sh+"</tbody>";
+  lastPlan = { medToday: medFinal/defl, ret, age };
   updateCareer();
 }
 function tile(cls,k,v,s){ return `<div class="tile ${cls}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s||""}</div></div>`; }
@@ -654,8 +777,81 @@ function updateCareer(){
       <p><b>With these inputs, ${ranked[0][0]} ends with the most wealth at ${ret}</b> (${big(ranked[0][1])}), then ${ranked.slice(1).map(x=>`${x[0]} (${big(x[1])})`).join(", ")}. Private finance wins only when pay grows fast for a long time; try a 3% growth rate or no MBA to see how sensitive it is. The federal path is steadier but leaves the military years’ pension behind unless they are bought back, which this model does at 3% of basic pay.</p>
       <p><b>What the numbers leave out</b> matters as much: deployments and family time, the value of TRICARE for life in retirement, VA disability, and taxes, which favor the Navy because housing and food allowances are tax-free.</p>`;
   }
+  lastCareer = { R, o, rReal };
+  updateCities(); updateSchool();
   const yos0=num("yos0");
   $("giBox").innerHTML = `<p><b>The GI Bill as cash flow.</b> The Post-9/11 GI Bill pays full in-state tuition at public schools and, for 2026–27, up to $30,908 a year at private schools, with Yellow Ribbon covering more at participating schools. After separation it also pays a monthly housing allowance equal to an E-5’s BAH with dependents at the school’s ZIP code (${money(num("mha"))} a month in Washington, DC). That allowance is not paid while on active duty, so a month of benefit used in uniform is worth less in cash than a month used as a veteran. Path B above counts the housing allowance during a two-year MBA.</p><p class="note">The planner treats tuition as covered and does not add it to wealth. Entitlement is 36 months.</p>`;
+}
+
+/* ---------- where you retire ---------- */
+const CITY_FALLBACK = { "Miami":114.2, "Los Angeles":113.6, "New York":112.6, "Washington, DC":108.884, "Chicago":103.595 };
+function updateCities(){
+  if (!M || !lastCareer) return;
+  const { R, o } = lastCareer, rP = M.market.real10/100, yrs = Math.max(10, num("retYears"));
+  const base = (M.retiree_spend && M.retiree_spend.value) || 65354, baseYear = (M.retiree_spend && M.retiree_spend.year) || "2024";
+  const life = parseFloat($("lifestyle").value), ss = num("ssMonthly")*12;
+  const pick = $("pensionPick").value, P = pick==="none" ? null : (R[pick]||{}).pens;
+  const pen = P && P.length ? P[0].amt : 0, penStart = P && P.length ? P[0].start : null;
+  const ret = o.retAge, penLive = (penStart!==null && penStart <= ret) ? pen : 0;
+  const mRate = ladderRate(rP, yrs), rule = 0.04;
+  const cities = Object.entries(M.cities && Object.keys(M.cities).length ? Object.fromEntries(Object.entries(M.cities).map(([k,v])=>[k,v.rpp])) : CITY_FALLBACK);
+  const rows = cities.map(([name,rpp])=>({ name, rpp, a: cityNeed(base, life, rpp, ss, penLive, mRate), b: cityNeed(base, life, rpp, ss, penLive, rule) }))
+                     .sort((x,y)=>y.a.nest - x.a.nest);
+  const infl = M.assumptions.inflation/100, yrsTo = Math.max(0, ret - o.age0), fut = Math.pow(1+infl, yrsTo);
+  const have = lastPlan ? lastPlan.medToday : null;
+  const maxV = Math.max(...rows.map(r=>r.a.nest), have||0, 1);
+  $("cityBars").innerHTML = rows.map(r=>`<div class="bar-row"><span>${r.name}</span><span class="bar-track"><span class="bar-fill" style="width:${(r.a.nest/maxV*100).toFixed(1)}%"></span>${have!==null?`<span class="bar-mark" style="left:calc(${Math.min(100,have/maxV*100).toFixed(1)}% - 1px)"></span>`:""}</span><span class="amt">${big(r.a.nest)}</span></div>`).join("");
+  const covered = have!==null ? rows.filter(r=>have >= r.a.nest).map(r=>r.name) : [];
+  const hi=rows[0], lo=rows[rows.length-1];
+  $("cityTiles").innerHTML = [
+    tile("lead", `Most expensive: ${hi.name}`, big(hi.a.nest), `${money(hi.a.spend)}/yr spending`),
+    tile("", `Least expensive: ${lo.name}`, big(lo.a.nest), `${money(lo.a.spend)}/yr spending`),
+    tile("", "Market-implied withdrawal rate", pct(mRate*100,2), `TIPS ladder, ${yrs} yrs at ${pct(rP*100,2)} real`),
+    tile("", "Income you already have", money(ss+penLive)+"/yr", `Social Security${penLive?` + ${pick==="fed"?"FERS":"Navy"} pension`:""}`),
+    tile("", `Your plan’s middle outcome at ${ret}`, have!==null?big(have):"n/a", covered.length?`covers ${covered.length===rows.length?"all five cities":covered.join(", ")}`:"covers none of the five at this lifestyle")
+  ].join("");
+  $("cityTable").innerHTML = `<thead><tr><th>City</th><th>Prices vs U.S.</th><th>Yearly spending</th><th>Covered by SS + pension</th><th>Savings needed (market rate ${pct(mRate*100,1)})</th><th>Savings needed (4% rule)</th><th>Same, in dollars at ${ret}</th></tr></thead><tbody>` +
+    rows.map(r=>`<tr><td>${r.name}</td><td>${r.rpp.toFixed(1)}</td><td>${money(r.a.spend)}</td><td>${money(r.a.covered)}</td><td class="hi">${big(r.a.nest)}</td><td>${big(r.b.nest)}</td><td>${big(r.a.nest*fut)}</td></tr>`).join("") + `</tbody>`;
+  $("cityNote").textContent = `Today’s dollars unless noted. Base spending ${money(base)} a year (households headed by someone 65–74, ${baseYear}) × ${life} lifestyle × the city’s price level. ${penStart!==null && penStart>ret ? `The FERS annuity starts at ${penStart}, after this retirement age, so it is not counted.` : ""} ${pick==="navy"||pick==="navy30" ? "The Navy pension starts years before 65 in that path, so savings can also bridge an earlier retirement." : ""}`;
+}
+
+/* ---------- grad school ---------- */
+function updateSchool(){
+  if (!M || !lastCareer) return;
+  const { R, o, rReal } = lastCareer;
+  const startAge = Math.round(o.age0 + (o.sepYOS - o.yos0)), endAge = o.retAge;
+  const navyIncome = R.navy.rows.filter(r=>r.age > startAge).map(r=>r.income);
+  const q = { startAge, endAge, r:rReal, basePay:num("basePay"), baseG:num("baseGrowth")/100, giMonths:num("giMonths"),
+    yellow:$("yellow").value==="yes", mha:num("mha"), mbaTuition:num("mbaTuition"), mbaPay:num("mbaPay"), mbaG:o.finGrowth, mbaSign:30000,
+    lawTuition:num("lawTuition"), lawPay:parseFloat($("lawPath").value), premedYrs:Math.round(num("premedYrs")), premedTuition:20000,
+    medTuition:num("medTuition"), resYrs:Math.round(num("resYrs")), mdPay:num("mdPay"), navyIncome };
+  const S = schoolOptions(q);
+  const opts = [["navy","Navy to 20","--s1"],["mba","MBA","--s2"],["jd","Law degree","--s3"],["md","Medical degree","--s4"]];
+  $("schoolLede").innerHTML = `Each degree is treated as an investment: years of school and training are the cost, higher pay afterward is the return. Every option starts when you leave the Navy at year ${o.sepYOS} of service (age ${startAge}; change it under <a href="#career">Career paths</a>) and runs to ${endAge}. Each is compared with taking a civilian job right away with the degrees you already have. Today’s dollars, before tax.`;
+  const irrTxt = x => x===null ? "never pays back" : pct(x*100,1);
+  $("schoolTiles").innerHTML = opts.map(([k,l])=>{ const O=S[k]; if(!O) return "";
+    const pb = O.alwaysAhead ? "ahead from the start" : (O.paybackAge ? `pays back by ${O.paybackAge}` : `not paid back by ${endAge}`);
+    return tile(O.npv===Math.max(...opts.map(([kk])=>S[kk]?S[kk].npv:-Infinity))?"lead":"", `${l}: value vs no new degree`, (O.npv>=0?"+":"−")+big(Math.abs(O.npv)), `${pb}${k!=="navy"?` · return ${irrTxt(O.irr)}`:""}`); }).join("");
+  if (window.Chart){
+    const ds = opts.filter(([k])=>S[k]).map(([k,l,c])=>({label:l, data:S[k].cum.map((v,i)=>({x:startAge+i+1, y:v})), borderColor:css(c)}));
+    ds.push({label:"No new degree", data:[{x:startAge,y:0},{x:endAge,y:0}], borderColor:css("--target"), borderDash:[6,4], borderWidth:1.5});
+    if (!schoolChart){ const opt=baseChartOpts("Today’s dollars, vs no new degree", v=>big(v));
+      opt.scales.x.ticks.callback=v=>"Age "+v; opt.plugins.tooltip.callbacks.title = it=> it.length?("Age "+it[0].parsed.x):"";
+      opt.plugins.tooltip.filter = it => it.dataset.label!=="No new degree";
+      schoolChart = new Chart($("schoolChart"), {type:"line", data:{datasets:ds}, options:opt});
+    } else { schoolChart.data.datasets=ds; schoolChart.update("none"); }
+  }
+  const yrsTxt = k => k==="navy" ? `in uniform to year 20, then a second career` : k==="md" ? `${q.premedYrs?q.premedYrs+" pre-med + ":""}4 school + ${q.resYrs} residency` : `${S[k].schoolYrs} in school`;
+  let h = `<thead><tr><th>Option</th><th>Years before full pay</th><th>Tuition you pay</th><th>Total pay to ${endAge}</th><th>Value today vs no new degree</th><th>Return on the investment</th><th>Pays for itself by</th></tr></thead><tbody>`;
+  h += `<tr><td>Civilian job, no new degree</td><td>0</td><td>$0</td><td>${big(S.base.total)}</td><td>–</td><td>–</td><td>–</td></tr>`;
+  for (const [k,l] of opts){ const O=S[k]; if(!O) continue;
+    h += `<tr><td>${l}<div class="note">${yrsTxt(k)}</div></td><td>${k==="navy"?"0":(k==="md"?q.premedYrs+4+q.resYrs:O.schoolYrs)}</td><td>${money(O.oop)}</td><td>${big(O.total)}</td><td class="${O.npv>=0?"pos":"neg"}">${O.npv>=0?"+":"−"}${big(Math.abs(O.npv))}</td><td>${k==="navy"?"–":irrTxt(O.irr)}</td><td>${O.alwaysAhead?"ahead from the start":(O.paybackAge||"not by "+endAge)}</td></tr>`; }
+  $("schoolTable").innerHTML = h+"</tbody>";
+  const rank = opts.filter(([k])=>S[k]).map(([k,l])=>[l,S[k].npv]).sort((a,b)=>b[1]-a[1]);
+  const md=S.md, jd=S.jd, mba=S.mba;
+  $("schoolStory").innerHTML = `<p><b>With these inputs, ${rank[0][0].toLowerCase()} adds the most value</b> (${rank[0][1]>=0?"+":"−"}${big(Math.abs(rank[0][1]))} in today’s dollars over a job with no new degree), followed by ${rank.slice(1).map(x=>`${x[0].toLowerCase()} (${x[1]>=0?"+":"−"}${big(Math.abs(x[1]))})`).join(", ")}. The discount rate is the planner’s ${pct(rReal*100,2)} real return, so a degree has to beat what the same money would earn invested.</p>
+    <p><b>The MBA is the quickest bet:</b> two years out of work, ${mba.oop>0?`with ${money(mba.oop)} of tuition beyond the GI Bill`:"with tuition covered by the GI Bill and Yellow Ribbon"}, then a pay jump that ${mba.paybackAge?`has paid for itself by ${mba.paybackAge}`:"does not pay for itself by "+endAge}. <b>Law</b> depends almost entirely on the first job: ${(()=>{ const lo=schoolOptions({...q, lawPay:100000}).jd.npv, hi=schoolOptions({...q, lawPay:225000}).jd.npv; const f=v=>(v>=0?"+":"−")+big(Math.abs(v)); return `starting at the median $100,000 it is worth ${f(lo)} against staying in industry, while a large-firm start at $225,000 makes it ${f(hi)}`; })()}. <b>Medicine</b> has the highest pay but the longest wait: starting at ${startAge}, you would be about ${startAge+q.premedYrs+4+q.resYrs} before earning a physician’s salary, and the GI Bill’s ${q.giMonths} months cannot cover ${q.premedYrs+4} years of school. Its value ${md.npv>=0?`still comes out ahead (${big(md.npv)})`:`comes out behind (−${big(Math.abs(md.npv))})`}, with a return of ${irrTxt(md.irr)} a year.</p>
+    <p class="note">Each degree is shown as if it uses all of the GI Bill months set above; months used on any other program reduce what is left. Pay is before tax, and the model ignores the non-financial side: the work itself, hours and lifestyle.</p>`;
 }
 
 /* ---------- load ---------- */
@@ -670,6 +866,8 @@ async function init(){
   segWire("targetMode","targetMode",updatePlan); segWire("scenario","scenario",updatePlan); segWire("fanUnits","fanUnits",updatePlan);
   $("planControls").addEventListener("input", updatePlan);
   $("careerControls").addEventListener("input", updateCareer);
+  $("cityControls").addEventListener("input", updateCities);
+  $("schoolControls").addEventListener("input", updateSchool);
   renderMarket(); updatePlan();
 }
 init();

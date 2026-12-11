@@ -3672,5 +3672,37 @@
     0.18563151969584257
    ]
   ]
+ },
+ "cities": {
+  "Miami": {
+   "rpp": 114.2,
+   "year": "2024",
+   "series": "RPPALL33100"
+  },
+  "Washington, DC": {
+   "rpp": 108.884,
+   "year": "2024",
+   "series": "RPPALL47900"
+  },
+  "New York": {
+   "rpp": 112.6,
+   "year": "2024",
+   "series": "RPPALL35620"
+  },
+  "Chicago": {
+   "rpp": 103.595,
+   "year": "2024",
+   "series": "RPPALL16980"
+  },
+  "Los Angeles": {
+   "rpp": 113.6,
+   "year": "2024",
+   "series": "RPPALL31080"
+  }
+ },
+ "retiree_spend": {
+  "value": 65354,
+  "year": "2024",
+  "series": "CXUTOTALEXPLB0408M"
  }
 }

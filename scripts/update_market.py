@@ -40,6 +40,17 @@ SERIES = {
     "UNRATE": "Unemployment rate (%)",
 }
 
+# Annual cost-of-living data for the "Where you retire" section (BEA regional price
+# parities by metro area, U.S. = 100, and BLS spending of households headed by someone 65-74)
+CITY_SERIES = {
+    "Miami": "RPPALL33100",
+    "Washington, DC": "RPPALL47900",
+    "New York": "RPPALL35620",
+    "Chicago": "RPPALL16980",
+    "Los Angeles": "RPPALL31080",
+}
+RETIREE_SPEND_SERIES = "CXUTOTALEXPLB0408M"
+
 # Long-run assumptions the model blends with live data (editable on the page too)
 LONG_RUN = {
     "erp_conservative": 3.0,   # equity risk premium over TIPS, conservative (pp)
@@ -235,6 +246,23 @@ def main():
             ],
         },
     }
+
+    # --- cost of living by city (annual data; keep last good values on failure) ---
+    cities = dict(prev.get("cities", {}))
+    for name, sid in CITY_SERIES.items():
+        try:
+            rows = fred_series(sid, years=6)
+            cities[name] = {"rpp": rows[-1][1], "year": rows[-1][0][:4], "series": sid}
+        except Exception as e:  # noqa: BLE001
+            print("RPP fetch failed", name, e, file=sys.stderr)
+    out["cities"] = cities
+    try:
+        rows = fred_series(RETIREE_SPEND_SERIES, years=6)
+        out["retiree_spend"] = {"value": rows[-1][1], "year": rows[-1][0][:4], "series": RETIREE_SPEND_SERIES}
+    except Exception as e:  # noqa: BLE001
+        print("Retiree spending fetch failed", e, file=sys.stderr)
+        if "retiree_spend" in prev:
+            out["retiree_spend"] = prev["retiree_spend"]
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
