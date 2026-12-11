@@ -10,16 +10,16 @@
   "DFII10": "Treasury",
   "T10YIE": "Treasury",
   "T10Y3M": "Treasury",
-  "VIXCLS": "Cboe"
+  "VIXCLS": "Cboe",
+  "SP500": "Cboe",
+  "CPIAUCSL": "BLS",
+  "UNRATE": "BLS"
  },
- "updated_utc": "2026-12-11T18:18:56Z",
+ "updated_utc": "2026-12-11T19:15:25Z",
  "as_of": "2026-12-10",
  "source_note": "FRED (Federal Reserve Bank of St. Louis); Treasury and Cboe as backups; CAPE from multpl.com when reachable, otherwise moved with the S&P 500",
  "errors": [
-  "BAA10Y: The read operation timed out",
-  "SP500: The read operation timed out",
-  "CPIAUCSL: The read operation timed out",
-  "UNRATE: The read operation timed out"
+  "BAA10Y: FRED unreachable this run; skipped"
  ],
  "market": {
   "y10": 4.93,
@@ -31,18 +31,18 @@
   "spread_10y3m_month_avg": 0.66,
   "baa_spread": null,
   "vix": 26.23,
-  "cpi_yoy": null,
-  "unrate": null,
-  "cape": 39.82,
-  "cape_as_of": "2026-11",
-  "cape_method": "published",
+  "cpi_yoy": 3.7325072370586687,
+  "unrate": 4.0,
+  "cape": 38.20350338269753,
+  "cape_as_of": "2026-12-10",
+  "cape_method": "nowcast",
   "sp500": {
-   "level": 7258.07,
-   "return_1y_pct": 6.01123784234594,
-   "realized_vol_1y_pct": 15.113682742657758,
-   "realized_vol_full_pct": 18.33751173792472,
+   "level": 7046.57,
+   "return_1y_pct": 2.3217283219199913,
+   "realized_vol_1y_pct": 15.390146640621571,
+   "realized_vol_full_pct": 17.9699746248002,
    "max_drawdown_pct": -33.924959024260595,
-   "years_of_data": 10.0
+   "years_of_data": 11.0
   }
  },
  "outlook": {
@@ -58,12 +58,28 @@
     "detail": "17% chance of recession within 12 months (NY Fed probit)"
    },
    {
+    "key": "sahm",
+    "label": "Sahm rule (unemployment momentum)",
+    "value": -0.03,
+    "unit": "pp",
+    "status": "ok",
+    "detail": "unemployment 4.0%; 0.50 has marked the start of past recessions"
+   },
+   {
+    "key": "inflation",
+    "label": "Inflation (CPI, past year and last 3 months annualized)",
+    "value": 3.7,
+    "unit": "%",
+    "status": "watch",
+    "detail": "3.7% annualized over 3 months; market expects 2.13% a year for 10 years"
+   },
+   {
     "key": "vol",
     "label": "Implied vs realized volatility (VIX minus past-month S&P volatility)",
-    "value": 26.2,
+    "value": -0.8,
     "unit": "pts",
     "status": "watch",
-    "detail": "VIX 26.2"
+    "detail": "VIX 26.2 vs 27.1 realized: options price less risk than the market has shown"
    },
    {
     "key": "tail",
@@ -86,9 +102,9 @@
  "assumptions": {
   "inflation": 2.13,
   "stocks": {
-   "conservative": 6.285650426921145,
+   "conservative": 6.338780493221602,
    "building_block": 8.93,
-   "cape_based": 4.64130085384229,
+   "cape_based": 4.747560986443204,
    "historical": 10.0,
    "vol": 21.115000000000002
   },
@@ -3235,12 +3251,12 @@
     7297.49
    ],
    [
-    "2026-12-04",
+    "2026-12-06",
     7297.07
    ],
    [
-    "2026-12-09",
-    7258.07
+    "2026-12-10",
+    7046.57
    ]
   ],
   "recession_prob": [
