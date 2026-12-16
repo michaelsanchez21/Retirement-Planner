@@ -15,20 +15,20 @@
   "CPIAUCSL": "BLS",
   "UNRATE": "BLS"
  },
- "updated_utc": "2026-12-16T09:56:13Z",
- "as_of": "2026-12-15",
+ "updated_utc": "2026-12-16T21:58:56Z",
+ "as_of": "2026-12-16",
  "source_note": "FRED (Federal Reserve Bank of St. Louis); Treasury and Cboe as backups; CAPE from multpl.com when reachable, otherwise moved with the S&P 500",
  "errors": [
   "BAA10Y: FRED unreachable this run; skipped"
  ],
  "market": {
-  "y10": 4.84,
-  "y2": 4.67,
+  "y10": 4.9,
+  "y2": 4.71,
   "tbill3m": 4.39,
-  "real10": 2.77,
-  "breakeven10": 2.07,
-  "spread_10y3m": 0.45,
-  "spread_10y3m_month_avg": 0.61,
+  "real10": 2.81,
+  "breakeven10": 2.09,
+  "spread_10y3m": 0.51,
+  "spread_10y3m_month_avg": 0.6016666666666667,
   "baa_spread": null,
   "vix": 25.4,
   "cpi_yoy": 3.7325072370586687,
@@ -46,13 +46,13 @@
   }
  },
  "outlook": {
-  "recession_prob_12m": 0.17893535185512582,
+  "recession_prob_12m": 0.18031770291646976,
   "curve": "positive",
   "signals": [
    {
     "key": "curve",
     "label": "Yield curve (10-yr minus 3-month)",
-    "value": 0.61,
+    "value": 0.6,
     "unit": "pp",
     "status": "ok",
     "detail": "18% chance of recession within 12 months (NY Fed probit)"
@@ -71,7 +71,7 @@
     "value": 3.7,
     "unit": "%",
     "status": "watch",
-    "detail": "3.7% annualized over 3 months; market expects 2.07% a year for 10 years"
+    "detail": "3.7% annualized over 3 months; market expects 2.09% a year for 10 years"
    },
    {
     "key": "vol",
@@ -92,7 +92,7 @@
    {
     "key": "real",
     "label": "Real 10-yr yield (TIPS)",
-    "value": 2.77,
+    "value": 2.81,
     "unit": "%",
     "status": "watch",
     "detail": "above ~2.5% money is tight for borrowers, but savers lock in strong real returns"
@@ -100,21 +100,21 @@
   ]
  },
  "assumptions": {
-  "inflation": 2.07,
+  "inflation": 2.09,
   "stocks": {
-   "conservative": 6.292849695235853,
-   "building_block": 8.84,
-   "cape_based": 4.745699390471706,
+   "conservative": 6.332849695235853,
+   "building_block": 8.9,
+   "cape_based": 4.765699390471706,
    "historical": 10.0,
    "vol": 20.7
   },
   "bonds": {
-   "expected": 4.84,
-   "vol": 4.4449977256323185,
-   "yield_vol_bp": 74.08329542720531
+   "expected": 4.9,
+   "vol": 4.449240411468436,
+   "yield_vol_bp": 74.15400685780726
   },
   "cash": {
-   "expected": 2.57,
+   "expected": 2.59,
    "vol": 1.0,
    "current_tbill": 4.39
   },
@@ -751,8 +751,8 @@
     4.88
    ],
    [
-    "2026-12-15",
-    4.84
+    "2026-12-16",
+    4.9
    ]
   ],
   "real10": [
@@ -1377,8 +1377,8 @@
     2.79
    ],
    [
-    "2026-12-15",
-    2.77
+    "2026-12-16",
+    2.81
    ]
   ],
   "breakeven10": [
@@ -2003,8 +2003,8 @@
     2.09
    ],
    [
-    "2026-12-15",
-    2.07
+    "2026-12-16",
+    2.09
    ]
   ],
   "spread_10y3m": [
@@ -2629,8 +2629,8 @@
     0.51
    ],
    [
-    "2026-12-15",
-    0.45
+    "2026-12-16",
+    0.51
    ]
   ],
   "sp500": [
@@ -3737,8 +3737,8 @@
     0.17893535185512582
    ],
    [
-    "2026-12-15",
-    0.20663577072035738
+    "2026-12-16",
+    0.19596293816994603
    ]
   ]
  },
