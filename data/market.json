@@ -15,44 +15,44 @@
   "CPIAUCSL": "BLS",
   "UNRATE": "BLS"
  },
- "updated_utc": "2026-12-22T20:04:51Z",
- "as_of": "2026-12-21",
+ "updated_utc": "2026-12-23T02:36:41Z",
+ "as_of": "2026-12-22",
  "source_note": "FRED (Federal Reserve Bank of St. Louis); Treasury and Cboe as backups; CAPE from multpl.com when reachable, otherwise moved with the S&P 500",
  "errors": [
   "BAA10Y: FRED unreachable this run; skipped"
  ],
  "market": {
   "y10": 5.02,
-  "y2": 4.86,
+  "y2": 4.85,
   "tbill3m": 4.45,
-  "real10": 2.87,
-  "breakeven10": 2.15,
+  "real10": 2.86,
+  "breakeven10": 2.16,
   "spread_10y3m": 0.57,
-  "spread_10y3m_month_avg": 0.596,
+  "spread_10y3m_month_avg": 0.594375,
   "baa_spread": null,
-  "vix": 17.0,
+  "vix": 17.35,
   "cpi_yoy": 3.7325072370586687,
   "unrate": 4.0,
-  "cape": 39.844017574505806,
-  "cape_as_of": "2026-12-21",
+  "cape": 39.675460827014746,
+  "cape_as_of": "2026-12-22",
   "cape_method": "nowcast",
   "sp500": {
-   "level": 7349.16,
-   "return_1y_pct": 7.530324091008844,
-   "realized_vol_1y_pct": 15.797775771089976,
-   "realized_vol_full_pct": 17.98908601461581,
+   "level": 7318.07,
+   "return_1y_pct": 6.3906467843960035,
+   "realized_vol_1y_pct": 15.79221352526045,
+   "realized_vol_full_pct": 17.986389383209932,
    "max_drawdown_pct": -33.924959024260595,
    "years_of_data": 11.0
   }
  },
  "outlook": {
-  "recession_prob_12m": 0.18126151879306007,
+  "recession_prob_12m": 0.18153274165184818,
   "curve": "positive",
   "signals": [
    {
     "key": "curve",
     "label": "Yield curve (10-yr minus 3-month)",
-    "value": 0.6,
+    "value": 0.59,
     "unit": "pp",
     "status": "ok",
     "detail": "18% chance of recession within 12 months (NY Fed probit)"
@@ -71,20 +71,20 @@
     "value": 3.7,
     "unit": "%",
     "status": "watch",
-    "detail": "3.7% annualized over 3 months; market expects 2.15% a year for 10 years"
+    "detail": "3.7% annualized over 3 months; market expects 2.16% a year for 10 years"
    },
    {
     "key": "vol",
     "label": "Implied vs realized volatility (VIX minus past-month S&P volatility)",
-    "value": -8.7,
+    "value": -3.1,
     "unit": "pts",
     "status": "ok",
-    "detail": "VIX 17.0 vs 25.7 realized: options price less risk than the market has shown"
+    "detail": "VIX 17.4 vs 20.4 realized: options price less risk than the market has shown"
    },
    {
     "key": "tail",
     "label": "Option-implied odds the S&P 500 falls 10%+ within 3 months",
-    "value": 9.2,
+    "value": 9.7,
     "unit": "%",
     "status": "ok",
     "detail": "risk-neutral, lognormal prices with volatility = VIX (Black-Scholes N(-d2))"
@@ -92,7 +92,7 @@
    {
     "key": "real",
     "label": "Real 10-yr yield (TIPS)",
-    "value": 2.87,
+    "value": 2.86,
     "unit": "%",
     "status": "watch",
     "detail": "above ~2.5% money is tight for borrowers, but savers lock in strong real returns"
@@ -100,21 +100,21 @@
   ]
  },
  "assumptions": {
-  "inflation": 2.15,
+  "inflation": 2.16,
   "stocks": {
-   "conservative": 6.339893533427023,
+   "conservative": 6.350224807923475,
    "building_block": 9.02,
-   "cape_based": 4.659787066854046,
+   "cape_based": 4.68044961584695,
    "historical": 10.0,
-   "vol": 16.5
+   "vol": 16.675
   },
   "bonds": {
    "expected": 5.02,
-   "vol": 4.480670837651264,
-   "yield_vol_bp": 74.67784729418774
+   "vol": 4.473084446123434,
+   "yield_vol_bp": 74.55140743539057
   },
   "cash": {
-   "expected": 2.65,
+   "expected": 2.66,
    "vol": 1.0,
    "current_tbill": 4.45
   },
@@ -751,7 +751,7 @@
     4.98
    ],
    [
-    "2026-12-21",
+    "2026-12-22",
     5.02
    ]
   ],
@@ -1377,8 +1377,8 @@
     2.84
    ],
    [
-    "2026-12-21",
-    2.87
+    "2026-12-22",
+    2.86
    ]
   ],
   "breakeven10": [
@@ -2003,8 +2003,8 @@
     2.14
    ],
    [
-    "2026-12-21",
-    2.15
+    "2026-12-22",
+    2.16
    ]
   ],
   "spread_10y3m": [
@@ -2629,7 +2629,7 @@
     0.56
    ],
    [
-    "2026-12-21",
+    "2026-12-22",
     0.57
    ]
   ],
@@ -3255,8 +3255,8 @@
     7301.33
    ],
    [
-    "2026-12-21",
-    7349.16
+    "2026-12-22",
+    7318.07
    ]
   ],
   "recession_prob": [
@@ -3737,7 +3737,7 @@
     0.17893535185512582
    ],
    [
-    "2026-12-21",
+    "2026-12-22",
     0.18563151969584257
    ]
   ]
