@@ -15,7 +15,7 @@
   "CPIAUCSL": "BLS",
   "UNRATE": "BLS"
  },
- "updated_utc": "2026-12-24T02:47:38Z",
+ "updated_utc": "2026-12-24T19:43:16Z",
  "as_of": "2026-12-23",
  "source_note": "FRED (Federal Reserve Bank of St. Louis); Treasury and Cboe as backups; CAPE from multpl.com when reachable, otherwise moved with the S&P 500",
  "errors": [
