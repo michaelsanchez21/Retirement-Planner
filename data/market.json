@@ -15,38 +15,38 @@
   "CPIAUCSL": "BLS",
   "UNRATE": "BLS"
  },
- "updated_utc": "2026-12-24T19:43:16Z",
- "as_of": "2026-12-23",
+ "updated_utc": "2026-12-25T02:41:50Z",
+ "as_of": "2026-12-24",
  "source_note": "FRED (Federal Reserve Bank of St. Louis); Treasury and Cboe as backups; CAPE from multpl.com when reachable, otherwise moved with the S&P 500",
  "errors": [
   "BAA10Y: FRED unreachable this run; skipped"
  ],
  "market": {
-  "y10": 5.03,
-  "y2": 4.86,
+  "y10": 5.04,
+  "y2": 4.85,
   "tbill3m": 4.46,
-  "real10": 2.86,
+  "real10": 2.87,
   "breakeven10": 2.17,
-  "spread_10y3m": 0.57,
-  "spread_10y3m_month_avg": 0.5929411764705882,
+  "spread_10y3m": 0.58,
+  "spread_10y3m_month_avg": 0.5922222222222222,
   "baa_spread": null,
-  "vix": 15.68,
+  "vix": 14.82,
   "cpi_yoy": 3.7325072370586687,
   "unrate": 4.0,
-  "cape": 40.002761272368076,
-  "cape_as_of": "2026-12-23",
+  "cape": 40.28733971160275,
+  "cape_as_of": "2026-12-24",
   "cape_method": "nowcast",
   "sp500": {
-   "level": 7378.44,
-   "return_1y_pct": 6.782405832883476,
-   "realized_vol_1y_pct": 15.806518645752726,
-   "realized_vol_full_pct": 17.984659139582867,
+   "level": 7430.93,
+   "return_1y_pct": 7.19671669996611,
+   "realized_vol_1y_pct": 15.81852824448838,
+   "realized_vol_full_pct": 17.9825182674704,
    "max_drawdown_pct": -33.924959024260595,
    "years_of_data": 11.0
   }
  },
  "outlook": {
-  "recession_prob_12m": 0.18177226676529096,
+  "recession_prob_12m": 0.18189244491494028,
   "curve": "positive",
   "signals": [
    {
@@ -76,15 +76,15 @@
    {
     "key": "vol",
     "label": "Implied vs realized volatility (VIX minus past-month S&P volatility)",
-    "value": -4.8,
+    "value": -5.7,
     "unit": "pts",
     "status": "ok",
-    "detail": "VIX 15.7 vs 20.5 realized: options price less risk than the market has shown"
+    "detail": "VIX 14.8 vs 20.5 realized: options price less risk than the market has shown"
    },
    {
     "key": "tail",
     "label": "Option-implied odds the S&P 500 falls 10%+ within 3 months",
-    "value": 7.4,
+    "value": 6.2,
     "unit": "%",
     "status": "ok",
     "detail": "risk-neutral, lognormal prices with volatility = VIX (Black-Scholes N(-d2))"
@@ -92,7 +92,7 @@
    {
     "key": "real",
     "label": "Real 10-yr yield (TIPS)",
-    "value": 2.86,
+    "value": 2.87,
     "unit": "%",
     "status": "watch",
     "detail": "above ~2.5% money is tight for borrowers, but savers lock in strong real returns"
@@ -102,14 +102,14 @@
  "assumptions": {
   "inflation": 2.17,
   "stocks": {
-   "conservative": 6.349913716194824,
-   "building_block": 9.03,
-   "cape_based": 4.669827432389649,
+   "conservative": 6.346084677169687,
+   "building_block": 9.04,
+   "cape_based": 4.652169354339374,
    "historical": 10.0,
-   "vol": 15.84
+   "vol": 15.41
   },
   "bonds": {
-   "expected": 5.03,
+   "expected": 5.04,
    "vol": 4.46787256521089,
    "yield_vol_bp": 74.46454275351483
   },
@@ -751,8 +751,8 @@
     4.98
    ],
    [
-    "2026-12-23",
-    5.03
+    "2026-12-24",
+    5.04
    ]
   ],
   "real10": [
@@ -1377,8 +1377,8 @@
     2.84
    ],
    [
-    "2026-12-23",
-    2.86
+    "2026-12-24",
+    2.87
    ]
   ],
   "breakeven10": [
@@ -2003,7 +2003,7 @@
     2.14
    ],
    [
-    "2026-12-23",
+    "2026-12-24",
     2.17
    ]
   ],
@@ -2629,8 +2629,8 @@
     0.56
    ],
    [
-    "2026-12-23",
-    0.57
+    "2026-12-24",
+    0.58
    ]
   ],
   "sp500": [
@@ -3255,8 +3255,8 @@
     7301.33
    ],
    [
-    "2026-12-23",
-    7378.44
+    "2026-12-24",
+    7430.93
    ]
   ],
   "recession_prob": [
@@ -3737,8 +3737,8 @@
     0.17893535185512582
    ],
    [
-    "2026-12-23",
-    0.18563151969584257
+    "2026-12-24",
+    0.18394307101886798
    ]
   ]
  },
