@@ -15,7 +15,7 @@
   "CPIAUCSL": "BLS",
   "UNRATE": "BLS"
  },
- "updated_utc": "2026-12-25T19:30:58Z",
+ "updated_utc": "2026-12-26T02:28:31Z",
  "as_of": "2026-12-24",
  "source_note": "FRED (Federal Reserve Bank of St. Louis); Treasury and Cboe as backups; CAPE from multpl.com when reachable, otherwise moved with the S&P 500",
  "errors": [
@@ -40,7 +40,7 @@
    "level": 7430.93,
    "return_1y_pct": 7.19671669996611,
    "realized_vol_1y_pct": 15.81852824448838,
-   "realized_vol_full_pct": 17.9825182674704,
+   "realized_vol_full_pct": 17.983179955820404,
    "max_drawdown_pct": -33.924959024260595,
    "years_of_data": 11.0
   }
