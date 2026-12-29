@@ -15,7 +15,7 @@
   "CPIAUCSL": "BLS",
   "UNRATE": "BLS"
  },
- "updated_utc": "2026-12-28T23:34:52Z",
+ "updated_utc": "2026-12-29T04:18:05Z",
  "as_of": "2026-12-28",
  "source_note": "FRED (Federal Reserve Bank of St. Louis); Treasury and Cboe as backups; CAPE from multpl.com when reachable, otherwise moved with the S&P 500",
  "errors": [
@@ -30,17 +30,17 @@
   "spread_10y3m": 0.54,
   "spread_10y3m_month_avg": 0.5894736842105263,
   "baa_spread": null,
-  "vix": 14.82,
+  "vix": 15.43,
   "cpi_yoy": 3.7325072370586687,
   "unrate": 4.0,
-  "cape": 40.28733971160275,
-  "cape_as_of": "2026-12-24",
+  "cape": 40.222497682011465,
+  "cape_as_of": "2026-12-28",
   "cape_method": "nowcast",
   "sp500": {
-   "level": 7430.93,
-   "return_1y_pct": 7.19671669996611,
-   "realized_vol_1y_pct": 15.81852824448838,
-   "realized_vol_full_pct": 17.985688005347185,
+   "level": 7418.97,
+   "return_1y_pct": 7.0567710542948525,
+   "realized_vol_1y_pct": 15.81954869665519,
+   "realized_vol_full_pct": 17.97938863455627,
    "max_drawdown_pct": -33.924959024260595,
    "years_of_data": 11.0
   }
@@ -76,15 +76,15 @@
    {
     "key": "vol",
     "label": "Implied vs realized volatility (VIX minus past-month S&P volatility)",
-    "value": -5.7,
+    "value": -4.5,
     "unit": "pts",
     "status": "ok",
-    "detail": "VIX 14.8 vs 20.5 realized: options price less risk than the market has shown"
+    "detail": "VIX 15.4 vs 19.9 realized: options price less risk than the market has shown"
    },
    {
     "key": "tail",
     "label": "Option-implied odds the S&P 500 falls 10%+ within 3 months",
-    "value": 6.2,
+    "value": 7.0,
     "unit": "%",
     "status": "ok",
     "detail": "risk-neutral, lognormal prices with volatility = VIX (Black-Scholes N(-d2))"
@@ -102,11 +102,11 @@
  "assumptions": {
   "inflation": 2.17,
   "stocks": {
-   "conservative": 6.346084677169687,
+   "conservative": 6.348085409446397,
    "building_block": 9.04,
-   "cape_based": 4.652169354339374,
+   "cape_based": 4.656170818892795,
    "historical": 10.0,
-   "vol": 15.41
+   "vol": 15.715
   },
   "bonds": {
    "expected": 5.04,
@@ -2635,10 +2635,6 @@
   ],
   "sp500": [
    [
-    "2024-01-05",
-    4697.24
-   ],
-   [
     "2024-01-12",
     4783.83
    ],
@@ -3257,6 +3253,10 @@
    [
     "2026-12-24",
     7430.93
+   ],
+   [
+    "2026-12-28",
+    7418.97
    ]
   ],
   "recession_prob": [
